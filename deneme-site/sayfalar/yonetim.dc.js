@@ -956,9 +956,14 @@ class Component extends DCLogic {
     });
     // Anket: gelenlerin yaklaşık %45'i yanıtlar
     const anket = {};
+    const ornekYorum = ['Çok iyi geldi, teşekkürler!', 'Ortam harikaydı, bir dahakine daha erken başlasa iyi olur.', '', 'Eğitmen çok ilgiliydi.',
+      '', 'Biraz kalabalıktı ama keyifliydi.', '', 'Kesinlikle tekrar gelirim.', '', ''];
     gecmisEtk.forEach((e) => {
       const key = `${e.tarih}|${e.ad}`;
-      anket[key] = { n: Math.round(kayitlar[key].gelen.length * 0.45), ort: 3.9 + r() * 0.9 };
+      const yanitlayan = kayitlar[key].gelen.slice(0, Math.round(kayitlar[key].gelen.length * 0.45));
+      const yanitlar = yanitlayan.map((i, j) => ({ ad: kisiler[i].ad, puan: r() < 0.6 ? 5 : r() < 0.7 ? 4 : 3, yorum: ornekYorum[j % ornekYorum.length], tarih: gunEkle(e.tarih, 1) }));
+      const ort = yanitlar.length ? yanitlar.reduce((t, y) => t + y.puan, 0) / yanitlar.length : 0;
+      anket[key] = { n: yanitlar.length, ort, yanitlar };
     });
     // Aidat gelirleri muhasebeye
     const aidat = [];
@@ -1854,6 +1859,18 @@ class Component extends DCLogic {
       }),
       gecmisEtk: etkGorunum.filter((x) => x.tarih < BUGUN).reverse().map((x, i) => ({
         ...x, anket: (() => { const a = this.DEMO.anket[`${x.tarih}|${x.ad}`]; return a && a.n ? `★ ${a.ort.toFixed(1).replace('.', ',')} · ${a.n} yanıt · ${this.state.kayitlar[`${x.tarih}|${x.ad}`].gelen.length} kişi geldi` : ''; })(),
+        ...(() => {
+          // Kişi kişi puan ve yorum (yorumlu olanlar önce)
+          const a = this.DEMO.anket[`${x.tarih}|${x.ad}`];
+          const ys = ((a && a.yanitlar) || []).slice().sort((p, q) => (q.yorum ? 1 : 0) - (p.yorum ? 1 : 0));
+          return {
+            yanitVar: ys.length > 0, yanitSayi: ys.length,
+            yanitlar: ys.map((y) => ({
+              ad: y.ad, yildiz: '★'.repeat(y.puan) + '☆'.repeat(5 - y.puan), etiket: `${y.puan} / 5 puan`,
+              tarihYazi: y.tarih ? y.tarih.split('-').reverse().join('.') : '', yorum: y.yorum, yorumVar: !!y.yorum,
+            })),
+          };
+        })(),
       })),
       ...secilenEtkinlik,
       yaklasanYok: !etkGorunum.some((x) => x.tarih >= BUGUN),
