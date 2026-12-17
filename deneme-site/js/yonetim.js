@@ -61,6 +61,9 @@
       // Tanışma kartı numaraları (yüklendiyse yalnız onlar geçer); göç yoksa null
       sb.rpc('tanisma_kart_ozeti').then((r) => r.data || null, () => null),
     ]);
+    // Etkinlik sonrası anket yanıtları (kişi kişi puan + yorum); okunamazsa yalnız ortalama görünür
+    const anketYanitlari = await sb.from('anket_yanitlari').select('etkinlik_id, uye_id, puan, yorum, created_at')
+      .order('created_at', { ascending: false }).limit(5000).then((r) => r.data || [], () => []);
     // Etkinliğe özel ürünler, etkinlik–ürün eşlemesi ve siparişler (son 1000); göç yoksa boş
     const [urunler, etkUrunSatir, urunSiparisleri] = await Promise.all([
       sb.from('urunler').select('*').order('id').then((r) => r.data || [], () => []),
@@ -78,6 +81,8 @@
     };
     const odemeGrup = grupla(odemeler, 'uye_id');
     const kayitGrup = grupla(kayitlar, 'etkinlik_id');
+    const anketGrup = grupla(anketYanitlari, 'etkinlik_id');
+    const uyeAd = new Map(uyeler.map((u) => [u.id, u.ad]));
     const biletGrup = grupla(biletler, 'etkinlik_id');
     const idSira = new Map();
     const kisiler = uyeler.map((u, i) => {
@@ -115,7 +120,10 @@
         // Tanışma biletiyle yer tutanlar da doluluğa sayılır
         tanisma: (biletGrup.get(e.id) || []).filter((b) => b.durum === 'bekliyor' || b.durum === 'geldi').length,
       };
-      if (e.anket_sayisi) anket[key] = { n: e.anket_sayisi, ort: Number(e.anket_ortalama) };
+      if (e.anket_sayisi) {
+        anket[key] = { n: e.anket_sayisi, ort: Number(e.anket_ortalama),
+          yanitlar: (anketGrup.get(e.id) || []).map((a) => ({ ad: uyeAd.get(a.uye_id) || 'Üye', puan: a.puan, yorum: a.yorum || '', tarih: (a.created_at || '').slice(0, 10) })) };
+      }
       const x = { id: e.id, tarih: e.tarih, saat: e.saat || '', tur: e.tur, ad: e.ad, kim: e.kim || '', kontenjan: e.kontenjan, min: e.min_kisi || null,
         metin: e.aciklama || '', link: e.link || '', afis: e.afis || '' };
       if (e.bilet_fiyati) x.satis = { fiyat: Number(e.bilet_fiyati), uye: e.uyelere || 'tam', satilan: e.satilan_bilet };
