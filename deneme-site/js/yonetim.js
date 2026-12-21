@@ -173,7 +173,7 @@
       urunler, etkUrun, urunSiparisleri, etkinlikAd: new Map(etkinlikler.map((e) => [e.id, { ad: e.ad, tarih: e.tarih }])),
       eksik: eksikler,
       _keyEtk: keyEtk,
-      basvurular: { dekontlar, cagri, biletIstekleri, etkinlikAd: new Map(etkinlikler.map((e) => [e.id, `${e.ad} (${trTarih(e.tarih)})`])), uyeler: new Map(uyeler.map((u) => [u.id, u])) },
+      basvurular: { dekontlar, odemeler, cagri, biletIstekleri, etkinlikAd: new Map(etkinlikler.map((e) => [e.id, `${e.ad} (${trTarih(e.tarih)})`])), uyeler: new Map(uyeler.map((u) => [u.id, u])) },
     };
     return FC;
   }
@@ -190,7 +190,28 @@
     if (error) { if (pencere) pencere.close(); return bildir(`Dekont açılamadı: ${error.message}`, true); }
     if (pencere) pencere.location = data.signedUrl; else location.href = data.signedUrl;
   }
-  async function dekontKarar(panel, d, onay) {
+  // Dekont tarihine ±7 gün içinde aynı üyeye girilmiş elden ödeme (sunucudaki dekont_elden_odeme ile aynı kural)
+  const gunFark = (a, b) => Math.abs((new Date(a) - new Date(b)) / 86400000);
+  function dekontElden(d) {
+    const b = window.FC && window.FC.basvurular;
+    if (!b || !b.odemeler || !d.uye_id) return null;
+    const ref = d.odeme_tarihi || d.created_at.slice(0, 10);
+    return b.odemeler.filter((o) => o.uye_id === d.uye_id && o.yol === 'elden' && gunFark(o.tarih, ref) <= 7)
+      .sort((x, y) => gunFark(x.tarih, ref) - gunFark(y.tarih, ref) || y.id - x.id)[0] || null;
+  }
+  // Üyenin onay bekleyen dekontu (Elden ödeme girerken uyarı için)
+  window.FCBekleyenDekont = (uyeId) => {
+    const b = window.FC && window.FC.basvurular;
+    return (b && b.dekontlar.find((d) => d.uye_id === uyeId && d.durum === 'bekliyor')) || null;
+  };
+  async function dekontEslestir(d) {
+    const { data, error } = await sb.rpc('dekont_eslestir', { p_id: d.id });
+    if (error) return bildir(error.message, true);
+    bildir(`${d.ad}: dekont ${trTarih(data.odeme_tarihi)} elden ödemesiyle eşleşti; üyelik uzamadı, ödeme bankaya geçti ✓`);
+    setTimeout(() => { location.hash = 'basvurular'; location.reload(); }, 900);
+  }
+  async function dekontKarar(panel, d, onay, elden) {
+    if (onay && elden && !window.confirm(`${d.ad} için ${trTarih(elden.tarih)} tarihinde elden ödeme zaten girilmiş. “Onayla” üyeliği 30 gün DAHA uzatır ve ikinci bir gelir yazar. Ayrı bir ödemeyse devam edin; aynı ödemeyse İptal'e basıp “Elden girilenle eşleştir”i kullanın.`)) return;
     let not = null;
     if (!onay) {
       not = window.prompt(`${d.ad} için red gerekçesi (üyeye e-postayla gider):`, 'Dekonttaki bilgiler ödemeyle eşleşmedi.');
@@ -305,10 +326,16 @@
     const B = window.FC.bugun;
     const uyelikYazi = (u) => (!u ? '—' : u.bitis && u.bitis >= B ? `aktif, bitiş ${trTarih(u.bitis)}` : u.bitis ? `süresi doldu (${trTarih(u.bitis)})` : 'hiç ödememiş');
     const sirali = [...b.dekontlar].sort((x, y) => y.created_at.localeCompare(x.created_at));
-    const bekleyen = sirali.filter((d) => d.durum === 'bekliyor').map((d) => ({
-      ad: d.ad, eposta: d.eposta, tarih: zaman(d.created_at), tutar: tl(d.tutar), uyelik: uyelikYazi(b.uyeler.get(d.uye_id)),
-      ac: () => dekontAc(d.dosya), onayla: () => dekontKarar(panel, d, true), reddet: () => dekontKarar(panel, d, false),
-    }));
+    const bekleyen = sirali.filter((d) => d.durum === 'bekliyor').map((d) => {
+      const elden = dekontElden(d);
+      return {
+        ad: d.ad, eposta: d.eposta, tarih: zaman(d.created_at), tutar: tl(d.tutar), uyelik: uyelikYazi(b.uyeler.get(d.uye_id)),
+        eslesir: !!elden,
+        eldenNot: elden ? `Bu üyeye ${trTarih(elden.tarih)} tarihinde ${tl(elden.tutar)} elden ödeme girilmiş. Aynı ödemeyse “Elden girilenle eşleştir”e basın: üyelik ikinci kez uzamaz, ödeme havaleye ve bankaya geçer.` : '',
+        ac: () => dekontAc(d.dosya), onayla: () => dekontKarar(panel, d, true, elden), reddet: () => dekontKarar(panel, d, false),
+        eslestir: () => dekontEslestir(d),
+      };
+    });
     const kararlar = sirali.filter((d) => d.durum !== 'bekliyor').slice(0, 50).map((d) => ({
       ad: d.ad, eposta: d.eposta, tarih: zaman(d.created_at), tutar: tl(d.tutar), sonuc: d.sonuc || '—',
       durum: d.durum === 'onaylandi' ? 'Onaylandı' : 'Reddedildi',

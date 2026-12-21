@@ -1601,6 +1601,8 @@ class Component extends DCLogic {
         if (!uye) return hata(adlar.length > 1 ? 'Bu adla birden çok üye var; listeden kodlu olanı seçin.' : 'Üye bulunamadı; listeden seçin.');
         if (!(tutar > 0)) return hata('Tutarı yazın.');
         const tarih = elden.tarih || BUGUN;
+        const bekDekont = window.FCBekleyenDekont && window.FCBekleyenDekont(uye.id);
+        if (bekDekont && !window.confirm(`${uye.ad} adına onay bekleyen bir dekont var (havale). Aynı ödemeyse burada girmeyin; Başvurular › Onay bekleyen dekontlar'dan onaylayın. Yine de elden ödeme girilsin mi?`)) return;
         const kapali = { acik: false, ad: '', tutar: this.AIDAT_YAZI, tarih: BUGUN, hata: '' };
         if (window.FCEldenOdeme) {
           this.eldenYaziliyor = true;
