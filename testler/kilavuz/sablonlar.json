@@ -1,0 +1,546 @@
+[
+{
+"acik": true,
+"ad": "Etkinlik sonrası anket",
+"alanlar": [
+"ad",
+"etkinlik"
+],
+"gun": 1,
+"id": "anket",
+"konu": "{etkinlik} nasıldı? 🌿",
+"metin": "Merhaba {ad},\n\n{etkinlik} buluşmasında bizimle olduğun için teşekkür ederiz.\n\nForest Club'ı birlikte oluşturuyoruz. Bu yüzden senin deneyimin, düşüncelerin ve önerilerin bizim için değerli.\n\nEn çok neyi sevdin?\nBir sonraki buluşmada neyi farklı yapabiliriz?\n\nÜye panelinden deneyimini 1–5 arasında değerlendirebilir ve birkaç cümle bırakabilirsin.\n\nBuluşmadan fotoğraflar da panelinde seni bekliyor.\n\nWe listen carefully.\nTo each other, too.\n\nSevgiler,\nForest Club Urla 🌲",
+"ne_zaman": "Etkinlikten sonra gelenlere gider.",
+"varsayilan_konu": "{etkinlik} nasıldı? 🌿",
+"varsayilan_metin": "Merhaba {ad},\n\n{etkinlik} buluşmasında bizimle olduğun için teşekkür ederiz.\n\nForest Club'ı birlikte oluşturuyoruz. Bu yüzden senin deneyimin, düşüncelerin ve önerilerin bizim için değerli.\n\nEn çok neyi sevdin?\nBir sonraki buluşmada neyi farklı yapabiliriz?\n\nÜye panelinden deneyimini 1–5 arasında değerlendirebilir ve birkaç cümle bırakabilirsin.\n\nBuluşmadan fotoğraflar da panelinde seni bekliyor.\n\nWe listen carefully.\nTo each other, too.\n\nSevgiler,\nForest Club Urla 🌲"
+},
+{
+"acik": true,
+"ad": "Başvuru alındı",
+"alanlar": [
+"ad",
+"odemeLinki"
+],
+"gun": null,
+"id": "basvuru",
+"konu": "Başvurun bize ulaştı 🌿",
+"metin": "Merhaba {ad},\n\nForest Club'a katılmak istediğin için teşekkür ederiz.\n\nBaşvurun bize ulaştı. Şimdi geriye yalnızca üyelik ödemenin tamamlanması kaldı.\n\nÖdemeni havale/EFT yoluyla gerçekleştirebilir, dekontunu aşağıdaki bağlantıdan paylaşabilirsin:\n{odemeLinki}\n\nÖdemen onaylandığında 30 günlük üyelik süren başlayacak.\n\nYakında aynı masanın etrafında buluşmak dileğiyle.\n\nSevgiler,\nForest Club Urla\nGatherings in Nature. 🌲",
+"ne_zaman": "Siteden başvuru gelince gider.",
+"varsayilan_konu": "Başvurun bize ulaştı 🌿",
+"varsayilan_metin": "Merhaba {ad},\n\nForest Club'a katılmak istediğin için teşekkür ederiz.\n\nBaşvurun bize ulaştı. Şimdi geriye yalnızca üyelik ödemenin tamamlanması kaldı.\n\nÖdemeni havale/EFT yoluyla gerçekleştirebilir, dekontunu aşağıdaki bağlantıdan paylaşabilirsin:\n{odemeLinki}\n\nÖdemen onaylandığında 30 günlük üyelik süren başlayacak.\n\nYakında aynı masanın etrafında buluşmak dileğiyle.\n\nSevgiler,\nForest Club Urla\nGatherings in Nature. 🌲"
+},
+{
+"acik": true,
+"ad": "Bekleme listesinden yer açıldı",
+"alanlar": [
+"ad",
+"etkinlik",
+"tarih",
+"saat"
+],
+"gun": null,
+"id": "bekleme",
+"konu": "Yer açıldı: {etkinlik} 🎉",
+"metin": "Merhaba {ad},\n\nGüzel bir haberimiz var.\n\n{etkinlik} buluşmamızda bir yer açıldı ve kaydını oluşturduk.\n\n{tarih} · {saat}\n\nArtık sen de bizimlesin.\n\nKatılamayacak olursan üye panelinden “Gelemeyeceğim” seçeneğini işaretlemeni rica ediyoruz. Böylece bu yer başka birine geçebilir.\n\nAğaçların altında görüşürüz.\n\nSevgiler,\nForest Club Urla\nGatherings in Nature. 🌲",
+"ne_zaman": "Kayıtlı biri vazgeçince sıradaki kişiye gider.",
+"varsayilan_konu": "Yer açıldı: {etkinlik} 🎉",
+"varsayilan_metin": "Merhaba {ad},\n\nGüzel bir haberimiz var.\n\n{etkinlik} buluşmamızda bir yer açıldı ve kaydını oluşturduk.\n\n{tarih} · {saat}\n\nArtık sen de bizimlesin.\n\nKatılamayacak olursan üye panelinden “Gelemeyeceğim” seçeneğini işaretlemeni rica ediyoruz. Böylece bu yer başka birine geçebilir.\n\nAğaçların altında görüşürüz.\n\nSevgiler,\nForest Club Urla\nGatherings in Nature. 🌲"
+},
+{
+"acik": true,
+"ad": "Bilet onaylandı",
+"alanlar": [
+"ad",
+"biletler"
+],
+"gun": null,
+"id": "bilet",
+"konu": "Biletlerin hazır 🎟️",
+"metin": "Merhaba {ad},\n\nDekontun onaylandı, biletlerin hazır.\n\n{biletler}\n\nGirişte her kişi için bilet kodunu göstermen yeterli.\n\nSee you under the trees.\n\nSevgiler,\nForest Club Urla\nGatherings in Nature. 🌲",
+"ne_zaman": "Yönetici bir bilet dekontunu onaylayınca alıcıya gider.",
+"varsayilan_konu": "Biletlerin hazır 🎟️",
+"varsayilan_metin": "Merhaba {ad},\n\nDekontun onaylandı, biletlerin hazır.\n\n{biletler}\n\nGirişte her kişi için bilet kodunu göstermen yeterli.\n\nSee you under the trees.\n\nSevgiler,\nForest Club Urla\nGatherings in Nature. 🌲"
+},
+{
+"acik": true,
+"ad": "Bilet dekontu onaylanamadı",
+"alanlar": [
+"ad",
+"neden"
+],
+"gun": null,
+"id": "bilet_red",
+"konu": "Bilet dekontun hakkında",
+"metin": "Merhaba {ad},\n\nBilet için gönderdiğin dekontu kontrol ettik ancak henüz onaylayamadık.\n\nNedeni: {neden}\n\nBir sorun yaşarsan forestcluburla@gmail.com adresine yazabilirsin, birlikte çözeriz.\n\nSevgiler,\nForest Club Urla 🌲",
+"ne_zaman": "Yönetici bir bilet dekontunu reddedince alıcıya gider.",
+"varsayilan_konu": "Bilet dekontun hakkında",
+"varsayilan_metin": "Merhaba {ad},\n\nBilet için gönderdiğin dekontu kontrol ettik ancak henüz onaylayamadık.\n\nNedeni: {neden}\n\nBir sorun yaşarsan forestcluburla@gmail.com adresine yazabilirsin, birlikte çözeriz.\n\nSevgiler,\nForest Club Urla 🌲"
+},
+{
+"acik": true,
+"ad": "Dekont: başvuru bulunamadı",
+"alanlar": [
+"odemeLinki"
+],
+"gun": null,
+"id": "dekont_bulunamadi",
+"konu": "Forest Club Urla: dekontun kaydedilemedi",
+"metin": "Merhaba,\n\nBu e-posta adresiyle Forest Club Urla'ya bir dekont gönderildi, ama bu adresle bir başvuru bulamadık; dekont kaydedilmedi.\n\nBaşvuruda hangi e-postayı yazdıysan dekontu o adresle yeniden gönderebilirsin: {odemeLinki}\nHenüz başvurmadıysan önce buradan başvurabilirsin: https://www.forestcluburla.com/uyelik/\n\nBu işlemi sen yapmadıysan bu e-postayı yok sayabilirsin.\n\nForest Club Urla",
+"ne_zaman": "Siteden başvurusu olmayan bir e-postayla dekont gelince gider (ekranda herkese aynı yanıt gösterilir).",
+"varsayilan_konu": "Forest Club Urla: dekontun kaydedilemedi",
+"varsayilan_metin": "Merhaba,\n\nBu e-posta adresiyle Forest Club Urla'ya bir dekont gönderildi, ama bu adresle bir başvuru bulamadık; dekont kaydedilmedi.\n\nBaşvuruda hangi e-postayı yazdıysan dekontu o adresle yeniden gönderebilirsin: {odemeLinki}\nHenüz başvurmadıysan önce buradan başvurabilirsin: https://www.forestcluburla.com/uyelik/\n\nBu işlemi sen yapmadıysan bu e-postayı yok sayabilirsin.\n\nForest Club Urla"
+},
+{
+"acik": true,
+"ad": "Dekont onaylanamadı",
+"alanlar": [
+"ad",
+"neden",
+"odemeLinki"
+],
+"gun": null,
+"id": "dekont_red",
+"konu": "Dekontun hakkında",
+"metin": "Merhaba {ad},\n\nÜyelik ödemen için gönderdiğin dekontu kontrol ettik ancak henüz onaylayamadık.\n\nNedeni: {neden}\n\nBilgilerini kontrol ederek dekontunu aşağıdaki bağlantıdan yeniden yükleyebilirsin:\n{odemeLinki}\n\nBir sorun yaşarsan bize yazabilirsin, birlikte çözeriz.\n\nSevgiler,\nForest Club Urla 🌲",
+"ne_zaman": "Yönetici bir dekontu reddedince üyeye gider.",
+"varsayilan_konu": "Dekontun hakkında",
+"varsayilan_metin": "Merhaba {ad},\n\nÜyelik ödemen için gönderdiğin dekontu kontrol ettik ancak henüz onaylayamadık.\n\nNedeni: {neden}\n\nBilgilerini kontrol ederek dekontunu aşağıdaki bağlantıdan yeniden yükleyebilirsin:\n{odemeLinki}\n\nBir sorun yaşarsan bize yazabilirsin, birlikte çözeriz.\n\nSevgiler,\nForest Club Urla 🌲"
+},
+{
+"acik": true,
+"ad": "Doğum günü kutlaması",
+"alanlar": [
+"ad"
+],
+"gun": null,
+"id": "dogumgunu",
+"konu": "İyi ki doğdun {ad}! 🎂",
+"metin": "Merhaba {ad},\n\nBugün senin günün.\n\nYeni yaşında daha çok keşif, güzel karşılaşmalar, uzun sohbetler ve kendine ayırdığın zamanlar olsun.\n\nBelki bir ağacın gölgesinde, belki uzun bir masanın etrafında, belki de hiç beklemediğin bir anda.\n\nİyi ki doğdun.\n\nSevgiler,\nForest Club Urla 🌲",
+"ne_zaman": "Üyenin doğum günü sabahı gider (üye izin verdiyse).",
+"varsayilan_konu": "İyi ki doğdun {ad}! 🎂",
+"varsayilan_metin": "Merhaba {ad},\n\nBugün senin günün.\n\nYeni yaşında daha çok keşif, güzel karşılaşmalar, uzun sohbetler ve kendine ayırdığın zamanlar olsun.\n\nBelki bir ağacın gölgesinde, belki uzun bir masanın etrafında, belki de hiç beklemediğin bir anda.\n\nİyi ki doğdun.\n\nSevgiler,\nForest Club Urla 🌲"
+},
+{
+"acik": true,
+"ad": "Düğün talebi alındı",
+"alanlar": [
+"ad",
+"tarih"
+],
+"gun": null,
+"id": "dugun_talep",
+"konu": "Düğün talebiniz bize ulaştı 🤍",
+"metin": "Merhaba {ad},\n\nDüğününüz için hazırladığınız tasarım bize ulaştı ({tarih}). Çok teşekkür ederiz! 🌿\n\nSeçimlerinizi inceleyip en kısa sürede sizinle iletişime geçeceğiz; görüşmede ayrıntıları konuşup size özel teklifimizi hazırlayacağız.\n\nSevgiyle,\nForest Club Urla",
+"ne_zaman": "/dugun/ sayfasında \"Düğününü tasarla\" talebi gönderen çifte gider.",
+"varsayilan_konu": "Düğün talebiniz bize ulaştı 🤍",
+"varsayilan_metin": "Merhaba {ad},\n\nDüğününüz için hazırladığınız tasarım bize ulaştı ({tarih}). Çok teşekkür ederiz! 🌿\n\nSeçimlerinizi inceleyip en kısa sürede sizinle iletişime geçeceğiz; görüşmede ayrıntıları konuşup size özel teklifimizi hazırlayacağız.\n\nSevgiyle,\nForest Club Urla"
+},
+{
+"acik": true,
+"ad": "Etkinlik duyurusu",
+"alanlar": [
+"ad",
+"etkinlik",
+"tarih",
+"saat",
+"yer"
+],
+"gun": null,
+"id": "duyuru",
+"konu": "Yarın Ormanda Tai Chi 🌿 | Son Yerler",
+"metin": "Merhaba,\n\nBu cumartesi Forest Club’da, Gizem Kara rehberliğinde Tai Chi ile buluşuyoruz.\n\nBiraz yavaşlamak, bedenimizi dinlemek ve hareketin içindeki dengeyi keşfetmek için doğanın içinde bir araya geliyoruz.\n\nGeleneksel Wudang Taijiquan ve Qigong pratiklerinden ilham alan bu buluşmada; nefes, hareket ve farkındalığı bir araya getirerek kendi ritmimize alan açacağız.\n\nDaha önce Tai Chi deneyimlemiş olmanız gerekmiyor. İlk kez katılacak herkese açık.\n\nBuluşma detayları\n\n📅 7 Kasım Cumartesi\n\n🕓 16.00\n\n📍 Forest Club Urla\n\nKontenjanımızda son birkaç kişilik yer kaldı.\n\nKatılım ücreti: 1.500 TL\n\nForest Club üyelerine özel %50 indirimli: 750 TL\n\nKatılmak isterseniz rezervasyonunuzu web sitemiz üzerinden oluşturabilirsiniz.\n\nwww.forestcluburla.com\n\nDoğanın içinde, birlikte hareket etmek ve biraz yavaşlamak dileğiyle.\n\nSevgiler,\n\nForest Club Urla\n\nWe listen carefully. 🌿",
+"ne_zaman": "Etkinlik “Hazır” olunca aktif üyelere gider.",
+"varsayilan_konu": "Ormanda yeni bir buluşma: {etkinlik} 🌲",
+"varsayilan_metin": "Merhaba {ad},\n\nOrmanda yeni bir buluşma var.\nBu kez {etkinlik} için bir araya geliyoruz.\n\nNe zaman?\n{tarih} · {saat}\n\nNerede?\n{yer}\n\nBirlikte deneyimlemek, paylaşmak ve biraz da günlük hayatın ritminden uzaklaşmak için seni de bekliyoruz.\n\nKontenjanımız sınırlı. Katılmak istersen üye panelinden yerini ayırabilirsin.\n\nSee you under the trees.\n\nSevgiler,\nForest Club Urla\nGatherings in Nature. 🌲"
+},
+{
+"acik": true,
+"ad": "Gönüllü başvurusu alındı",
+"alanlar": [
+"ad"
+],
+"gun": null,
+"id": "gonullu",
+"konu": "Gönüllü başvurun bize ulaştı 🌿",
+"metin": "Merhaba {ad},\n\nForest Club Urla etkinliklerinde gönüllü olmak istediğini öğrendik, çok teşekkürler! 🌲\n\nBir sonraki buluşmalarımızın planı netleştiğinde seninle e-postayla iletişime geçeceğiz.\n\nSevgiler,\nForest Club Urla\nWe listen carefully.",
+"ne_zaman": "Ana sayfadaki \"Gönüllü ol\" formunu dolduran kişiye gider.",
+"varsayilan_konu": "Gönüllü başvurun bize ulaştı 🌿",
+"varsayilan_metin": "Merhaba {ad},\n\nForest Club Urla etkinliklerinde gönüllü olmak istediğini öğrendik, çok teşekkürler! 🌲\n\nBir sonraki buluşmalarımızın planı netleştiğinde seninle e-postayla iletişime geçeceğiz.\n\nSevgiler,\nForest Club Urla\nWe listen carefully."
+},
+{
+"acik": true,
+"ad": "Haftanın programı",
+"alanlar": [
+"ad",
+"aralik",
+"program"
+],
+"gun": null,
+"id": "haftalik",
+"konu": "Bu hafta ormanda 🌲 {aralik}",
+"metin": "Merhaba {ad},\n\nBU HAFTA ORMANDA 🌲\n\nBu haftanın programı aşağıda. Görüşmek üzere!\n\n{program}\n\nForest Club Urla",
+"ne_zaman": "Her Pazartesi 09.00'da aktif üyelere o haftanın etkinlikleriyle gider.",
+"varsayilan_konu": "Bu hafta ormanda 🌲 {aralik}",
+"varsayilan_metin": "Merhaba {ad},\n\nBU HAFTA ORMANDA 🌲\n\nBu haftanın programı aşağıda. Görüşmek üzere!\n\n{program}\n\nForest Club Urla"
+},
+{
+"acik": true,
+"ad": "Etkinlik hatırlatması",
+"alanlar": [
+"ad",
+"etkinlik",
+"tarih",
+"saat",
+"yer"
+],
+"gun": 3,
+"id": "hatirlatma",
+"konu": "{etkinlik} yaklaşıyor 🌲",
+"metin": "Merhaba {ad},\n\n{etkinlik} buluşmamız yaklaşıyor.\nBir küçük hatırlatma bırakalım istedik.\n\n{tarih} · {saat}\n{yer}\n\nGirişte üye panelindeki QR kodunu göstermen yeterli.\n\nPlanların değiştiyse panelinden “Gelemeyeceğim” seçeneğini işaretleyebilirsin. Böylece yerini bekleyen başka biriyle paylaşabiliriz.\n\nGörüşmek üzere.\n\nSevgiler,\nForest Club Urla\nWe listen carefully.",
+"ne_zaman": "Etkinlikten önce o etkinliğe kayıtlı üyelere gider.",
+"varsayilan_konu": "{etkinlik} yaklaşıyor 🌲",
+"varsayilan_metin": "Merhaba {ad},\n\n{etkinlik} buluşmamız yaklaşıyor.\nBir küçük hatırlatma bırakalım istedik.\n\n{tarih} · {saat}\n{yer}\n\nGirişte üye panelindeki QR kodunu göstermen yeterli.\n\nPlanların değiştiyse panelinden “Gelemeyeceğim” seçeneğini işaretleyebilirsin. Böylece yerini bekleyen başka biriyle paylaşabiliriz.\n\nGörüşmek üzere.\n\nSevgiler,\nForest Club Urla\nWe listen carefully."
+},
+{
+"acik": true,
+"ad": "Hediye davetiyesi: bilet",
+"alanlar": [
+"ad",
+"baslik",
+"gonderen",
+"mesaj",
+"biletler"
+],
+"gun": null,
+"id": "hediye_bilet",
+"konu": "{gonderen} sana bir hediye gönderdi 🎁",
+"metin": "{baslik}\n\nMerhaba {ad},\n\n{gonderen} sana Forest Club Urla'da bir etkinlik hediye etti.\n\n{mesaj}\n\n{biletler}\n\nGirişte karekodu göstermen yeterli.\n\nSee you under the trees.\n\nSevgiler,\nForest Club Urla\nGatherings in Nature. 🌲",
+"ne_zaman": "Hediye bilet ödenince alacak kişiye gider. Karekod kendiliğinden eklenir.",
+"varsayilan_konu": "{gonderen} sana bir hediye gönderdi 🎁",
+"varsayilan_metin": "{baslik}\n\nMerhaba {ad},\n\n{gonderen} sana Forest Club Urla'da bir etkinlik hediye etti.\n\n{mesaj}\n\n{biletler}\n\nGirişte karekodu göstermen yeterli.\n\nSee you under the trees.\n\nSevgiler,\nForest Club Urla\nGatherings in Nature. 🌲"
+},
+{
+"acik": true,
+"ad": "Hediyen gönderildi",
+"alanlar": [
+"ad",
+"alici",
+"aliciEposta",
+"hediye"
+],
+"gun": null,
+"id": "hediye_gonderildi",
+"konu": "Hediyen yola çıktı 🎁",
+"metin": "Merhaba {ad},\n\nÖdemen onaylandı ve hediye davetiyen {alici} için {aliciEposta} adresine gönderildi.\n\n{hediye}\n\nDavetiye ulaşmazsa spam klasörüne de baksın; yine yoksa bize yaz.\n\nSevgiler,\nForest Club Urla\nGatherings in Nature. 🌲",
+"ne_zaman": "Hediye davetiyesi alacak kişiye gidince alana bilgi olarak gider.",
+"varsayilan_konu": "Hediyen yola çıktı 🎁",
+"varsayilan_metin": "Merhaba {ad},\n\nÖdemen onaylandı ve hediye davetiyen {alici} için {aliciEposta} adresine gönderildi.\n\n{hediye}\n\nDavetiye ulaşmazsa spam klasörüne de baksın; yine yoksa bize yaz.\n\nSevgiler,\nForest Club Urla\nGatherings in Nature. 🌲"
+},
+{
+"acik": true,
+"ad": "Hediye davetiyesi: üyelik",
+"alanlar": [
+"ad",
+"baslik",
+"gonderen",
+"mesaj",
+"kod",
+"sonTarih",
+"hediyeLinki"
+],
+"gun": null,
+"id": "hediye_uyelik",
+"konu": "{gonderen} sana bir hediye gönderdi 🎁",
+"metin": "{baslik}\n\nMerhaba {ad},\n\n{gonderen} sana 30 günlük Forest Club Urla üyeliği hediye etti.\n\n{mesaj}\n\nHediyeni açmak için düğmeye bas ve bilgilerini yaz; ödeme yapmadan üyeliğin başlar.\n\n{hediyeLinki}\n\nHediye kodun: **{kod}**\nSon kullanma günü: {sonTarih}\n\nSee you under the trees.\n\nSevgiler,\nForest Club Urla\nGatherings in Nature. 🌲",
+"ne_zaman": "Hediye üyelik ödenince alacak kişiye gider.",
+"varsayilan_konu": "{gonderen} sana bir hediye gönderdi 🎁",
+"varsayilan_metin": "{baslik}\n\nMerhaba {ad},\n\n{gonderen} sana 30 günlük Forest Club Urla üyeliği hediye etti.\n\n{mesaj}\n\nHediyeni açmak için düğmeye bas ve bilgilerini yaz; ödeme yapmadan üyeliğin başlar.\n\n{hediyeLinki}\n\nHediye kodun: **{kod}**\nSon kullanma günü: {sonTarih}\n\nSee you under the trees.\n\nSevgiler,\nForest Club Urla\nGatherings in Nature. 🌲"
+},
+{
+"acik": true,
+"ad": "Etkinlik iptal / erteleme",
+"alanlar": [
+"ad",
+"etkinlik",
+"duyuru"
+],
+"gun": null,
+"id": "iptal",
+"konu": "{etkinlik} hakkında bir güncelleme",
+"metin": "Merhaba {ad},\n\nBazen planlar değişebiliyor.\n\n{etkinlik} buluşmamızla ilgili bir güncellemeyi seninle paylaşmak istiyoruz.\n\n{duyuru}\n\nAnlayışın için teşekkür ederiz.\n\nBir soru ya da sorun olursa forestcluburla@gmail.com adresine yazabilirsin.\n\nBaşka bir buluşmada görüşmek üzere.\n\nSevgiler,\nForest Club Urla\nGatherings in Nature. 🌲",
+"ne_zaman": "Yönetici “İptal / ertele” ile duyurunca kayıtlılara ve bekleme listesine gider.",
+"varsayilan_konu": "{etkinlik} hakkında bir güncelleme",
+"varsayilan_metin": "Merhaba {ad},\n\nBazen planlar değişebiliyor.\n\n{etkinlik} buluşmamızla ilgili bir güncellemeyi seninle paylaşmak istiyoruz.\n\n{duyuru}\n\nAnlayışın için teşekkür ederiz.\n\nBir soru ya da sorun olursa forestcluburla@gmail.com adresine yazabilirsin.\n\nBaşka bir buluşmada görüşmek üzere.\n\nSevgiler,\nForest Club Urla\nGatherings in Nature. 🌲"
+},
+{
+"acik": true,
+"ad": "Kartla aidat açılamadı",
+"alanlar": [
+"neden"
+],
+"gun": null,
+"id": "kart_bilgi",
+"konu": "Forest Club Urla: kartla ödeme",
+"metin": "Merhaba,\n\nBu e-posta adresiyle kartla üyelik ödemesi istendi ama açamadık: {neden}\n\nÜye paneline bu e-postayla giriş yapabilirsin: https://www.forestcluburla.com/uye/\n\nBu işlemi sen yapmadıysan bu e-postayı yok sayabilirsin.\n\nForest Club Urla",
+"ne_zaman": "Siteden kartla aidat istenip açılamayınca gider (başvuru yok ya da üyelik zaten aktif). Ekranda herkese aynı yanıt gösterilir.",
+"varsayilan_konu": "Forest Club Urla: kartla ödeme",
+"varsayilan_metin": "Merhaba,\n\nBu e-posta adresiyle kartla üyelik ödemesi istendi ama açamadık: {neden}\n\nÜye paneline bu e-postayla giriş yapabilirsin: https://www.forestcluburla.com/uye/\n\nBu işlemi sen yapmadıysan bu e-postayı yok sayabilirsin.\n\nForest Club Urla"
+},
+{
+"acik": true,
+"ad": "Minimum kişiye ulaşılmadı (yöneticilere)",
+"alanlar": [
+"etkinlik",
+"tarih",
+"saat",
+"kayitli",
+"minimum"
+],
+"gun": null,
+"id": "min_kisi",
+"konu": "{etkinlik}: minimum kişiye ulaşılmadı",
+"metin": "Merhaba,\n\n{etkinlik} ({tarih}, {saat}) için kayıtlı kişi sayısı {kayitli}; minimum {minimum} kişi gerekiyordu.\n\nİptal ya da erteleme kararı için yönetim panelinde Etkinlikler › İptal / ertele'yi kullanabilirsiniz; kayıtlılara mail kendiliğinden gider.\n\nForest Club Urla sitesi",
+"ne_zaman": "Etkinliğe 24 saatten az kala kayıt minimumun altındaysa yöneticilere gider.",
+"varsayilan_konu": "{etkinlik}: minimum kişiye ulaşılmadı",
+"varsayilan_metin": "Merhaba,\n\n{etkinlik} ({tarih}, {saat}) için kayıtlı kişi sayısı {kayitli}; minimum {minimum} kişi gerekiyordu.\n\nİptal ya da erteleme kararı için yönetim panelinde Etkinlikler › İptal / ertele'yi kullanabilirsiniz; kayıtlılara mail kendiliğinden gider.\n\nForest Club Urla sitesi"
+},
+{
+"acik": true,
+"ad": "Ödeme alındı",
+"alanlar": [
+"ad",
+"bitis",
+"sifreLinki"
+],
+"gun": null,
+"id": "onay",
+"konu": "Welcome to Forest Club Urla 🌲",
+"metin": "WELCOME TO FOREST CLUB URLA.\n\nMerhaba {ad},\n\nArtık sen de Forest Club'ın bir parçasısın.\n\nBurası doğanın içinde buluşmak, yeni şeyler denemek, birlikte üretmek ve bazen de sadece durup birbirimizi dinlemek için oluşturduğumuz bir alan.\n\nÜyeliğinle birlikte Breakfast Club, Sunset Club ve topluluğumuza özel buluşmalara katılabilir, atölyelerimizden %50 indirimle yararlanabilirsin.\n\nKüçük bir not: Buluşmalarımız sınırlı kontenjanla gerçekleşiyor. Katılmak istediğin ders ve etkinlikler için üye panelinde etkinliğin altındaki “Randevu oluştur”a basarak yerini ayırman gerekiyor.\n\nProgramımızı ve yeni buluşmaları da üye panelinden takip edebilirsin: https://www.forestcluburla.com/uye\n\nÜye paneline ilk girişin için şifreni buradan belirle:\n{sifreLinki}\n(Bağlantı tek kullanımlık; süresi dolarsa üye girişinde \"Şifremi unuttum\" de.)\n\nİyi ki yollarımız kesişti.\nAğaçların altında görüşmek üzere.\n\nWe listen carefully.\nTo the trees. To the music. To each other.\n\nSevgiler,\nForest Club Urla\nGatherings in Nature. 🌲",
+"ne_zaman": "Dekont onaylanınca ya da yönetici elden ödeme girince gider.",
+"varsayilan_konu": "Welcome to Forest Club Urla 🌲",
+"varsayilan_metin": "WELCOME TO FOREST CLUB URLA.\n\nMerhaba {ad},\n\nArtık sen de Forest Club'ın bir parçasısın.\n\nBurası doğanın içinde buluşmak, yeni şeyler denemek, birlikte üretmek ve bazen de sadece durup birbirimizi dinlemek için oluşturduğumuz bir alan.\n\nÜyeliğinle birlikte Breakfast Club, Sunset Club ve topluluğumuza özel buluşmalara katılabilir, atölyelerimizden %50 indirimle yararlanabilirsin.\n\nKüçük bir not: Buluşmalarımız sınırlı kontenjanla gerçekleşiyor. Katılmak istediğin ders ve etkinlikler için üye panelinde etkinliğin altındaki “Randevu oluştur”a basarak yerini ayırman gerekiyor.\n\nProgramımızı ve yeni buluşmaları da üye panelinden takip edebilirsin: https://www.forestcluburla.com/uye\n\nÜye paneline ilk girişin için şifreni buradan belirle:\n{sifreLinki}\n(Bağlantı tek kullanımlık; süresi dolarsa üye girişinde \"Şifremi unuttum\" de.)\n\nİyi ki yollarımız kesişti.\nAğaçların altında görüşmek üzere.\n\nWe listen carefully.\nTo the trees. To the music. To each other.\n\nSevgiler,\nForest Club Urla\nGatherings in Nature. 🌲"
+},
+{
+"acik": true,
+"ad": "Özel gün kutlaması",
+"alanlar": [
+"ad",
+"ozelGun"
+],
+"gun": null,
+"id": "ozelgun",
+"konu": "Kutlu olsun {ad} 🌿",
+"metin": "Merhaba {ad},\n\n{ozelGun} kutlu olsun.\n\nBirlikte olmanın, paylaşmanın ve birbirimizi dinlemenin değerini hatırladığımız nice güzel günlere.\n\nSevgiler,\nForest Club Urla\nWe listen carefully.",
+"ne_zaman": "Üyenin profilindeki özel günlerde gider (üye izin verdiyse).",
+"varsayilan_konu": "Kutlu olsun {ad} 🌿",
+"varsayilan_metin": "Merhaba {ad},\n\n{ozelGun} kutlu olsun.\n\nBirlikte olmanın, paylaşmanın ve birbirimizi dinlemenin değerini hatırladığımız nice güzel günlere.\n\nSevgiler,\nForest Club Urla\nWe listen carefully."
+},
+{
+"acik": true,
+"ad": "Planlama: bugünün işleri (yöneticilere)",
+"alanlar": [
+"ad",
+"sayi",
+"isler"
+],
+"gun": null,
+"id": "planlama",
+"konu": "Bugünün planlama işleri ({sayi})",
+"metin": "Merhaba {ad},\n\nBUGÜN VE GECİKEN İŞLER\n\n{isler}\n\nYaptıkça Yönetim › Planlama'dan üstünü çiz.\n\nhttps://www.forestcluburla.com/yonetim/\n\nForest Club Urla",
+"ne_zaman": "Her sabah 09.00'da, bugün ya da daha önce son tarihi olan açık işi olan yöneticiye gider.",
+"varsayilan_konu": "Bugünün planlama işleri ({sayi})",
+"varsayilan_metin": "Merhaba {ad},\n\nBUGÜN VE GECİKEN İŞLER\n\n{isler}\n\nYaptıkça Yönetim › Planlama'dan üstünü çiz.\n\nhttps://www.forestcluburla.com/yonetim/\n\nForest Club Urla"
+},
+{
+"acik": true,
+"ad": "Sistem uyarısı (yöneticilere)",
+"alanlar": [
+"ozet"
+],
+"gun": null,
+"id": "saglik",
+"konu": "Forest Club sitesi: otomatik işlerde sorun var",
+"metin": "Merhaba,\n\nSon 24 saatte otomatik işlerde sorun görüldü:\n\n{ozet}\n\nAyrıntı yönetici panelinde, E-postalar sekmesinde.\n\nForest Club Urla sitesi",
+"ne_zaman": "Otomatik işlerde sorun görülürse her sabah yöneticilere gider.",
+"varsayilan_konu": "Forest Club sitesi: otomatik işlerde sorun var",
+"varsayilan_metin": "Merhaba,\n\nSon 24 saatte otomatik işlerde sorun görüldü:\n\n{ozet}\n\nAyrıntı yönetici panelinde, E-postalar sekmesinde.\n\nForest Club Urla sitesi"
+},
+{
+"acik": true,
+"ad": "Seçki siparişi onaylandı",
+"alanlar": [
+"ad",
+"kod",
+"urunler",
+"tutar"
+],
+"gun": null,
+"id": "secki_siparis",
+"konu": "Siparişin hazır: {kod}",
+"metin": "Merhaba {ad},\n\nSeçki'den verdiğin siparişin ödemesi alındı. Teşekkürler!\n\nSipariş kodu: {kod}\n{urunler}\nToplam: {tutar}\n\nÜrününü bir sonraki buluşmada, Pinya'da elden teslim ediyoruz. Geldiğinde bu kodu ekibimize göstermen yeterli.\n\nForest Club Urla",
+"ne_zaman": "Seçki'den verilen ürün siparişi ödenince (kart) ya da yönetici havaleyi onaylayınca alıcıya gider.",
+"varsayilan_konu": "Siparişin hazır: {kod}",
+"varsayilan_metin": "Merhaba {ad},\n\nSeçki'den verdiğin siparişin ödemesi alındı. Teşekkürler!\n\nSipariş kodu: {kod}\n{urunler}\nToplam: {tutar}\n\nÜrününü bir sonraki buluşmada, Pinya'da elden teslim ediyoruz. Geldiğinde bu kodu ekibimize göstermen yeterli.\n\nForest Club Urla"
+},
+{
+"acik": false,
+"ad": "Geçici şifre",
+"alanlar": [
+"ad",
+"kod"
+],
+"gun": null,
+"id": "sifre",
+"konu": "Forest Club Urla geçici şifren",
+"metin": "Merhaba {ad},\n\nGeçici şifren: {kod}\n\nŞifre 24 saat geçerli. Bununla girince kendi şifreni belirleyeceksin.\n\nBu isteği sen yapmadıysan bu maili yok sayabilirsin.\n\nForest Club Urla",
+"ne_zaman": "Kullanılmıyor: giriş ve şifre maillerini Supabase Auth gönderir (Authentication → SMTP).",
+"varsayilan_konu": "Forest Club Urla geçici şifren",
+"varsayilan_metin": "Merhaba {ad},\n\nGeçici şifren: {kod}\n\nŞifre 24 saat geçerli. Bununla girince kendi şifreni belirleyeceksin.\n\nBu isteği sen yapmadıysan bu maili yok sayabilirsin.\n\nForest Club Urla"
+},
+{
+"acik": true,
+"ad": "Tanışma rezervasyonu",
+"alanlar": [
+"ad",
+"biletKodu",
+"etkinlik",
+"tarih",
+"saat"
+],
+"gun": null,
+"id": "tanisma",
+"konu": "Tanışma rezervasyonun hazır 🎟️",
+"metin": "Merhaba {ad},\n\nTanışma biletinle rezervasyonun tamam: {etkinlik} · {tarih} {saat}, Pinya, Urla. 🌲\n\nGirişte bu kodu göstermen yeterli: {biletKodu}\n\nGörüşmek üzere,\nForest Club Urla\nWe listen carefully.",
+"ne_zaman": "Tanışma biletiyle rezervasyon yapan kişiye gider.",
+"varsayilan_konu": "Tanışma rezervasyonun hazır 🎟️",
+"varsayilan_metin": "Merhaba {ad},\n\nTanışma biletinle rezervasyonun tamam: {etkinlik} · {tarih} {saat}, Pinya, Urla. 🌲\n\nGirişte bu kodu göstermen yeterli: {biletKodu}\n\nGörüşmek üzere,\nForest Club Urla\nWe listen carefully."
+},
+{
+"acik": true,
+"ad": "Tanışma rezervasyonu yapılamadı",
+"alanlar": [
+"ad",
+"etkinlik",
+"neden"
+],
+"gun": null,
+"id": "tanisma_olmadi",
+"konu": "Forest Club Urla tanışma rezervasyonun",
+"metin": "Merhaba {ad},\n\n{etkinlik} için tanışma rezervasyonunu yapamadık: {neden}\n\nSorun olduğunu düşünüyorsan bu e-postayı yanıtlayarak bize yazabilirsin.\n\nForest Club Urla",
+"ne_zaman": "Tanışma rezervasyonu verilemeyince gider (zaten üye, ya da bilet / e-posta daha önce kullanılmış). Ekranda herkese aynı yanıt gösterilir.",
+"varsayilan_konu": "Forest Club Urla tanışma rezervasyonun",
+"varsayilan_metin": "Merhaba {ad},\n\n{etkinlik} için tanışma rezervasyonunu yapamadık: {neden}\n\nSorun olduğunu düşünüyorsan bu e-postayı yanıtlayarak bize yazabilirsin.\n\nForest Club Urla"
+},
+{
+"acik": true,
+"ad": "Ürün siparişi reddedildi",
+"alanlar": [
+"ad",
+"kod",
+"neden"
+],
+"gun": null,
+"id": "urun_red",
+"konu": "Siparişin hakkında: {kod}",
+"metin": "Merhaba {ad},\n\n{kod} numaralı ürün siparişini kesinleştiremedik: {neden}\n\nBir yanlışlık olduğunu düşünüyorsan bu e-postayı yanıtlayabilirsin.\n\nForest Club Urla",
+"ne_zaman": "Yönetici bir ürün siparişini reddedince ya da kart ödemesi siparişle eşleşmeyince alıcıya gider.",
+"varsayilan_konu": "Siparişin hakkında: {kod}",
+"varsayilan_metin": "Merhaba {ad},\n\n{kod} numaralı ürün siparişini kesinleştiremedik: {neden}\n\nBir yanlışlık olduğunu düşünüyorsan bu e-postayı yanıtlayabilirsin.\n\nForest Club Urla"
+},
+{
+"acik": true,
+"ad": "Ürün siparişi onaylandı",
+"alanlar": [
+"ad",
+"kod",
+"etkinlik",
+"urunler",
+"tutar"
+],
+"gun": null,
+"id": "urun_siparis",
+"konu": "Siparişin hazır: {kod}",
+"metin": "Merhaba {ad},\n\n{etkinlik} için verdiğin ürün siparişinin ödemesi alındı. Teşekkürler!\n\nSipariş kodu: {kod}\n{urunler}\nToplam: {tutar}\n\nÜrünlerini teslim alırken bu kodu standdaki ekibimize göstermen yeterli.\n\nForest Club Urla",
+"ne_zaman": "Etkinliğe özel ürün siparişi ödenince (kart) ya da yönetici onaylayınca (havale, nakit, POS) alıcıya gider.",
+"varsayilan_konu": "Siparişin hazır: {kod}",
+"varsayilan_metin": "Merhaba {ad},\n\n{etkinlik} için verdiğin ürün siparişinin ödemesi alındı. Teşekkürler!\n\nSipariş kodu: {kod}\n{urunler}\nToplam: {tutar}\n\nÜrünlerini teslim alırken bu kodu standdaki ekibimize göstermen yeterli.\n\nForest Club Urla"
+},
+{
+"acik": true,
+"ad": "Üyelere duyuru",
+"alanlar": [
+"ad",
+"konu",
+"metin",
+"etkinlik"
+],
+"gun": null,
+"id": "uye_duyuru",
+"konu": "{konu}",
+"metin": "Merhaba {ad},\n\n{metin}{etkinlik}\n\nForest Club Urla",
+"ne_zaman": "Yönetici İletişim › Üyelere duyuru ile gönderince gider.",
+"varsayilan_konu": "{konu}",
+"varsayilan_metin": "Merhaba {ad},\n\n{metin}{etkinlik}\n\nForest Club Urla"
+},
+{
+"acik": true,
+"ad": "Üyelik uzadı",
+"alanlar": [
+"ad",
+"bitis",
+"kod"
+],
+"gun": null,
+"id": "uzatma",
+"konu": "Üyeliğin uzadı 🌿",
+"metin": "Merhaba {ad},\n\nÖdemen bize ulaştı, teşekkürler. Forest Club üyeliğin {bitis} tarihine kadar uzadı.\n\nYeni buluşmalarda görüşmek üzere.\n\nSevgiler,\nForest Club Urla\nWe listen carefully.",
+"ne_zaman": "Üyeliği devam eden üyenin ödemesi onaylanınca gider (ilk ödemede \"Hoş geldin\" gider).",
+"varsayilan_konu": "Üyeliğin uzadı 🌿",
+"varsayilan_metin": "Merhaba {ad},\n\nÖdemen bize ulaştı, teşekkürler. Forest Club üyeliğin {bitis} tarihine kadar uzadı.\n\nYeni buluşmalarda görüşmek üzere.\n\nSevgiler,\nForest Club Urla\nWe listen carefully."
+},
+{
+"acik": true,
+"ad": "Silme talebi tamamlandı",
+"alanlar": [
+"ad"
+],
+"gun": null,
+"id": "veri_talebi",
+"konu": "Silme talebin tamamlandı",
+"metin": "Merhaba {ad},\n\nKişisel verilerinin silinmesine ilişkin talebin doğrultusunda gerekli işlemleri tamamladık.\n\nMevzuat gereği saklanması zorunlu olan kayıtlar, ilgili yasal süreler boyunca korunmaya devam edecektir.\n\nBizimle geçirdiğin zaman için teşekkür ederiz.\n\nYolun yeniden ormana düşerse karşılaşmak dileğiyle.\n\nSevgiler,\nForest Club Urla\nGatherings in Nature. 🌲",
+"ne_zaman": "Yönetici bir silme talebini tamamlayınca üyeye gider.",
+"varsayilan_konu": "Silme talebin tamamlandı",
+"varsayilan_metin": "Merhaba {ad},\n\nKişisel verilerinin silinmesine ilişkin talebin doğrultusunda gerekli işlemleri tamamladık.\n\nMevzuat gereği saklanması zorunlu olan kayıtlar, ilgili yasal süreler boyunca korunmaya devam edecektir.\n\nBizimle geçirdiğin zaman için teşekkür ederiz.\n\nYolun yeniden ormana düşerse karşılaşmak dileğiyle.\n\nSevgiler,\nForest Club Urla\nGatherings in Nature. 🌲"
+},
+{
+"acik": true,
+"ad": "Üyelik yenileme hatırlatması",
+"alanlar": [
+"ad",
+"bitis",
+"odemeLinki"
+],
+"gun": 3,
+"id": "yenileme",
+"konu": "Üyeliğin {bitis} tarihinde sona eriyor 🌿",
+"metin": "Merhaba {ad},\n\nForest Club üyeliğinin bu dönemi {bitis} tarihinde sona eriyor.\n\nYeni buluşmalar, yeni sesler ve paylaşacak daha çok şey var.\n\nBizimle devam etmek istersen üyeliğini aşağıdaki bağlantıdan yenileyebilirsin:\n{odemeLinki}\n\nÜyeliğini erken yenilersen kalan günlerin korunur; yeni dönemin mevcut üyeliğinin bitişinden sonra başlar.\n\nAynı masada yeniden buluşmak üzere.\n\nSevgiler,\nForest Club Urla\nWe listen carefully.",
+"ne_zaman": "Üyelik bitmeden önce gider.",
+"varsayilan_konu": "Üyeliğin {bitis} tarihinde sona eriyor 🌿",
+"varsayilan_metin": "Merhaba {ad},\n\nForest Club üyeliğinin bu dönemi {bitis} tarihinde sona eriyor.\n\nYeni buluşmalar, yeni sesler ve paylaşacak daha çok şey var.\n\nBizimle devam etmek istersen üyeliğini aşağıdaki bağlantıdan yenileyebilirsin:\n{odemeLinki}\n\nÜyeliğini erken yenilersen kalan günlerin korunur; yeni dönemin mevcut üyeliğinin bitişinden sonra başlar.\n\nAynı masada yeniden buluşmak üzere.\n\nSevgiler,\nForest Club Urla\nWe listen carefully."
+},
+{
+"acik": true,
+"ad": "Zaten kaydın var",
+"alanlar": [
+"ad",
+"odemeLinki"
+],
+"gun": null,
+"id": "zaten_kayitli",
+"konu": "Forest Club Urla: bu e-postayla kaydın var 🌲",
+"metin": "Merhaba {ad},\n\nBu e-posta adresiyle Forest Club Urla'da zaten bir kaydın var, yeni başvuruya gerek yok.\n\nÜye paneline bu e-postayla giriş yapabilirsin: https://www.forestcluburla.com/uye/\nÖdemen eksikse dekontunu buradan iletebilirsin: {odemeLinki}\n\nBu başvuruyu sen yapmadıysan bu e-postayı yok sayabilirsin.\n\nOrmanda görüşmek üzere,\nForest Club Urla",
+"ne_zaman": "Siteden aynı e-postayla yeniden başvuru gelince gider (ekranda herkese aynı yanıt gösterilir).",
+"varsayilan_konu": "Forest Club Urla: bu e-postayla kaydın var 🌲",
+"varsayilan_metin": "Merhaba {ad},\n\nBu e-posta adresiyle Forest Club Urla'da zaten bir kaydın var, yeni başvuruya gerek yok.\n\nÜye paneline bu e-postayla giriş yapabilirsin: https://www.forestcluburla.com/uye/\nÖdemen eksikse dekontunu buradan iletebilirsin: {odemeLinki}\n\nBu başvuruyu sen yapmadıysan bu e-postayı yok sayabilirsin.\n\nOrmanda görüşmek üzere,\nForest Club Urla"
+}
+]

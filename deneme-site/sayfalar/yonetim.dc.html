@@ -166,11 +166,12 @@ label:has(> input[type="checkbox"]){min-height:44px;cursor:pointer}
               <button type="button" class="{{ s.sinif }}" onClick="{{ s.sec }}">{{ s.ad }}</button>
             </sc-for>
           </nav>
-          <div style="display: flex; align-items: center; gap: 10px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
             <span style="width: 36px; height: 36px; border-radius: 50%; background: #111111; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px">Y</span>
             <span style="font-size: 14px; font-weight: 600">Yönetici</span>
             <!-- Aynı oturumla üye paneline geçiş (yöneticinin üyelik kaydı e-postasıyla bağlanır) -->
             <a class="fc-btn fc-btn-ikincil" href="/uye" style="padding: 8px 14px; min-height: 40px; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center">Üye paneli</a>
+            <a class="fc-btn fc-btn-ikincil" href="/kilavuz/" target="_blank" rel="noopener" style="padding: 8px 14px; min-height: 40px; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center">Kılavuz</a>
             <button type="button" class="fc-sekme" onClick="{{ cikis }}">Çıkış</button>
           </div>
         </div>
@@ -3489,7 +3490,7 @@ class Component extends DCLogic {
             })
             .then((r) => this.setState((s) => ({
               etkDurum: { ...s.etkDurum, [p.key]: etiket },
-              iptalMesaj: `${ip.tur === 'iptal' ? `İptal edildi: etkinlik sitede tarihi geçene kadar “İPTAL” kurdelesi ve duyuru yazısıyla görünüyor; ${r.mail} kişiye maille gidiyor.` : `Ertelendi: sitede yeni tarihiyle (${tYaz(ip.tarih)}) “ERTELENDİ” kurdelesi ve duyuru yazısıyla görünüyor, kayıtlar taşındı; ${r.mail} kişiye maille gidiyor. Bu listede sayfa yenilenince güncellenir.`}`,
+              iptalMesaj: `${ip.tur === 'iptal' ? `İptal edildi: etkinlik siteden kalktı; ${r.mail} kişiye maille gidiyor. Bilet parası varsa iadesini siz yapın.` : `Ertelendi: sitede yeni tarihiyle (${tYaz(ip.tarih)}) “ERTELENDİ” kurdelesi ve duyuru yazısıyla görünüyor, kayıtlar taşındı; ${r.mail} kişiye maille gidiyor. Bu listede sayfa yenilenince güncellenir.`}`,
             })))
             .catch((h) => this.setState({ iptalMesaj: h.message }));
         },
