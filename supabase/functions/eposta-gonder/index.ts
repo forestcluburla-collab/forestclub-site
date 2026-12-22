@@ -57,7 +57,8 @@ Deno.serve(async (istek) => {
     const ek: Record<string, unknown> = { odemeLinki: `${site}/dekont` };
     if (s.metin.includes('{sifreLinki}')) ek.sifreLinki = await sifreLinki(sb, s.alici, site);
     // Bütün mailler kulüp görünümlü (logo, kart); duyuru ve haftalık özette afişler + "Programa göz at" düğmesi
-    const ileti = iletiYap(s.konu, s.metin, { ...ek, ...s.veri }, { site, dugme: ['uye_duyuru', 'haftalik'].includes(s.sablon) });
+    const ileti = iletiYap(s.konu, s.metin, { ...ek, ...s.veri }, { site, dugme: ['uye_duyuru', 'haftalik'].includes(s.sablon),
+      hediye: ['hediye_bilet', 'hediye_uyelik'].includes(s.sablon) });
     const alici = testAlici || s.alici;
     try {
       const yanit = await fetch('https://api.resend.com/emails', {

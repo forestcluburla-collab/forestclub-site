@@ -234,6 +234,9 @@
     }
     return h;
   };
+  // Hediye bilet / üyelik: dönüş FCSBiletAc ile aynı (kartta sayfa, havalede dekont adresi); durum FCSBiletDurum ile sorulur
+  window.FCSHediyeAc = async (v) => formGonder('hediye_ac', { ...v, eposta: String(v.eposta || '').trim().toLowerCase() });
+  window.FCSHediyeKullan = async (v) => formGonder('hediye_kullan', v);
   // Shopier ödeme penceresi. Instagram / Facebook / TikTok uygulama içi tarayıcısında açılır pencere tüm ekranı kaplayan
   // boş (beyaz) bir sayfa olur ve geri dönülemez (28.11.2026 şikâyeti): orada pencere açılmaz, ödeme sayfası aynı
   // sekmede açılır. Normal tarayıcıda pencere tıklama anında açılır (sonra açılırsa engellenir), adres sonra yüklenir.
