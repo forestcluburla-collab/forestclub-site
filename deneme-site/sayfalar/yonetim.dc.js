@@ -1368,6 +1368,26 @@ class Component extends DCLogic {
     // Fatura takibi: faturası kesilecek gelirler ay sınırı olmadan; kesildi / gerekmez işareti satırda
     const faturasiz = hareketler.filter((h) => h.tur === 'gelir' && !h.fatura);
     const faturaYaz = (id, degisiklik) => this.setState((s) => ({ hareketler: s.hareketler.map((x) => (x.id === id ? { ...x, ...degisiklik } : x)) }));
+    // Silme: elle yazılanlar, alım giderleri, elden ödeme ve dekont onayı (son ikisinde üyelik 30 günü de geri alınır).
+    // Karttan, biletten, siparişten ve düğünden gelen kayıtlar silinmez (sunucu: hareket_sil)
+    const hareketSilme = (h) => {
+      const uyelik = h.otomatik && h.tur === 'gelir' && (/^dekont:/.test(h.belge) || (/^elden:/.test(h.belge) && h.odeme === 'elden'));
+      const silinir = !h.otomatik || uyelik || (h.tur === 'gider' && !h.belge && h.kategori !== 'Düğün');
+      return {
+        silinir, silAd: `Sil: ${h.aciklama} ${TL(h.tutar)}`,
+        sil: () => {
+          if (this.hareketSiliniyor) return;
+          if (h.fatura === 'kesildi') return window.alert('Bu kaydın faturası kesilmiş. Önce Fatura sütunundaki “geri al”a basın.');
+          const ek = uyelik ? `\n\nBu bir üyelik ödemesi: üyelikten 30 gün de geri alınır.${/^dekont:/.test(h.belge) ? ' Dekont yeniden onay bekleyenlere döner.' : ''}`
+            : h.tur === 'gider' ? '\n\nEnvantere de eklendiyse oradaki adet değişmez; oradan ayrıca düzeltin.' : '';
+          if (!window.confirm(`${h.aciklama} · ${TL(h.tutar)} (${tarihYaz(h.tarih)}) silinsin mi?${ek}\n\nGeri alınamaz.`)) return;
+          const cikar = () => this.setState((s) => ({ hareketler: s.hareketler.filter((x) => x.id !== h.id) }));
+          if (!window.FCHareketSil) return cikar();
+          this.hareketSiliniyor = true;
+          window.FCHareketSil(h).then(cikar, () => {}).finally(() => { this.hareketSiliniyor = false; });
+        },
+      };
+    };
     const hareketSatirlari = (mFiltre === 'fatura' ? faturasiz : (mEtk ? etkH : ayH).filter((h) => mFiltre === 'tumu' || h.tur === mFiltre))
       .sort((a, b) => a.tarih.localeCompare(b.tarih) || a.id - b.id)
       .map((h) => ({ tur: h.tur, tutar: h.tutar,
@@ -1376,6 +1396,7 @@ class Component extends DCLogic {
         kasaAd: h.tur === 'aktarim' ? `${KASA[h.kasa]} → ${KASA[h.hedef]}` : KASA[h.kasa],
         tutarYazi: `${h.tur === 'gelir' ? '+' : h.tur === 'gider' ? '−' : ''}${TL(h.tutar)}`,
         belge: h.belge || '—',
+        ...hareketSilme(h),
         faturaGelir: h.tur === 'gelir', faturaBekliyor: h.tur === 'gelir' && !h.fatura, faturaVar: h.tur === 'gelir' && !!h.fatura,
         faturaYazi: h.fatura === 'kesildi' ? `Kesildi ✓${h.faturaNo ? ` · ${h.faturaNo}` : ''}${h.faturaTarih ? ` · ${tarihYaz(h.faturaTarih)}` : ''}` : 'Gerekmez',
         faturaRozet: h.fatura === 'kesildi' ? AKTIF : `${pill('#FFFFFF', '#5E5E5E')};border:1.5px dashed #5E5E5E`,
@@ -1999,7 +2020,40 @@ class Component extends DCLogic {
         };
         }),
       }),
-      profilKapat: () => this.setState({ profilSecili: null }),
+      profilKapat: () => this.setState({ profilSecili: null, pDuzelt: null }),
+      // Üye bilgilerini düzelt: yalnız değişen alan gönderilir (uye_duzelt)
+      ...(() => {
+        const kisi = profilUye && this.DEMO.kisiler.find((k) => k.id === profilUye.id);
+        const pd = this.state.pDuzelt;
+        const acik = !!(kisi && pd && pd.id === kisi.id);
+        const alan = (ad) => (e) => { const v = e.target.value; this.setState((s) => ({ pDuzelt: { ...s.pDuzelt, [ad]: v, hata: '' } })); };
+        const hata = (metin) => this.setState((s) => ({ pDuzelt: s.pDuzelt && { ...s.pDuzelt, hata: metin } }));
+        const bitisVar = !!(kisi && kisi.bitis && !profilUye.muaf);
+        return {
+          pdAcik: acik, pd: acik ? pd : {}, pdBitisVar: bitisVar,
+          pdAlan: { ad: alan('ad'), tel: alan('tel'), eposta: alan('eposta'), bitis: alan('bitis') },
+          pdNot: `Üyeye mail gitmez. E-postası değişirse artık yeni adresiyle girer.${bitisVar ? ' Ödeme geldiyse bitişi elle uzatmayın, ödemeyi girin.' : profilUye && !profilUye.muaf ? ' Bitiş günü ilk ödemesiyle başlar.' : ''}`,
+          pdAc: () => kisi && this.setState({ pDuzelt: { id: kisi.id, ad: kisi.ad, tel: kisi.tel || '', eposta: kisi.eposta, bitis: kisi.bitis || '', hata: '' } }),
+          pdKapat: () => this.setState({ pDuzelt: null }),
+          pdKaydet: (e) => {
+            if (e && e.preventDefault) e.preventDefault();
+            if (!acik || this.pdYaziliyor) return;
+            const yeni = { ad: pd.ad.trim().replace(/\s+/g, ' '), tel: pd.tel.trim(), eposta: pd.eposta.trim().toLowerCase(), bitis: pd.bitis };
+            if (yeni.ad.length < 3) return hata('Adını ve soyadını yazın.');
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(yeni.eposta)) return hata('Geçerli bir e-posta yazın.');
+            if (bitisVar && !yeni.bitis) return hata('Üyelik bitiş gününü seçin.');
+            const fark = {};
+            ['ad', 'tel', 'eposta', ...(bitisVar ? ['bitis'] : [])].forEach((k) => { if (yeni[k] !== (kisi[k] || '')) fark[k] = yeni[k]; });
+            if (!Object.keys(fark).length) return this.setState({ pDuzelt: null });
+            if (fark.eposta && !window.confirm(`${yeni.ad} artık ${fark.eposta} adresiyle girecek; mailler de oraya gidecek. Adres doğru mu?`)) return;
+            const bitti = () => { if (!window.FCUyeDuzelt) Object.assign(kisi, fark); this.setState({ pDuzelt: null }); };
+            if (!window.FCUyeDuzelt) return bitti();
+            this.pdYaziliyor = true;
+            hata('Kaydediliyor…');
+            window.FCUyeDuzelt(kisi.id, fark).then(bitti, (h) => hata(h.message)).finally(() => { this.pdYaziliyor = false; });
+          },
+        };
+      })(),
       profilElden: () => profilUye && this.setState((s) => ({ sekme: 'ana', anaMesaj: '', elden: { ...s.elden, acik: true, ad: `${profilUye.ad} · ${profilUye.kod}`, hata: '' } })),
       profilNotYaz: (e) => { const v = e.target.value; this.setState((s) => ({ notlar: { ...s.notlar, [s.profilSecili]: v } })); },
       profilBaglaMesaj: this.state.profilBaglaMesaj || 'Kendi üyeliğinizse basın; üst menüdeki “Üye paneli” ile şifresiz geçersiniz.',
