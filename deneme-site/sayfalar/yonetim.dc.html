@@ -676,6 +676,7 @@ label:has(> input[type="checkbox"]){min-height:44px;cursor:pointer}
             <h3 style="margin: 4px 0 0; font-size: 20px">Yaklaşan</h3>
             <div style="display: flex; flex-direction: column; gap: 16px">
               <sc-for list="{{ yaklasanEtk }}" as="e" hint-placeholder-count="2">
+                <div class="fc-etk-sira" data-etk="{{ e.anahtar }}" style="display: flex; flex-direction: column; gap: 16px; min-width: 0">
                 <article class="fc-etk-kart" style="background: #FFFFFF; border-radius: 14px; border: 2.5px solid #111111; box-shadow: 5px 5px 0 #111111; padding: 22px">
                   <sc-if value="{{ e.afisVar }}" hint-placeholder-val="{{ false }}">
                     <img class="fc-etk-afis" src="{{ e.afis }}" alt="{{ e.ad }} afişi" loading="lazy">
@@ -724,140 +725,140 @@ label:has(> input[type="checkbox"]){min-height:44px;cursor:pointer}
                   </sc-if>
                   </div>
                 </article>
+                <!-- Seçili etkinlik: katılımcılar + karekodla yoklama / iptal-erteleme duyurusu -->
+                <sc-if value="{{ e.panelAcik }}" hint-placeholder-val="{{ false }}">
+                  <section id="etk-panel" style="background: #FFFFFF; border-radius: 14px; border: 2.5px solid #111111; box-shadow: 5px 5px 0 #111111; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+                      <h3 style="margin: 0; font-size: 20px">{{ ep.baslik }}</h3>
+                      <button type="button" class="fc-btn fc-btn-ikincil" onClick="{{ epKapat }}" style="padding: 8px 14px; min-height: 40px; font-size: 14px">Kapat</button>
+                    </div>
+
+                    <sc-if value="{{ epYoklama }}" hint-placeholder-val="{{ true }}">
+                      <div style="display: flex; flex-direction: column; gap: 14px">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px">
+                          <sc-for list="{{ ep.sayilar }}" as="k" hint-placeholder-count="3">
+                            <div style="border: 2px solid #111111; border-radius: 12px; padding: 12px 14px"><div style="color: #5E5E5E; font-size: 13px; font-weight: 600">{{ k.baslik }}</div><div style="font-size: 26px; font-weight: 700">{{ k.sayi }}</div></div>
+                          </sc-for>
+                        </div>
+                        <form style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; background: #F0F0EE; border-radius: 12px; padding: 14px">
+                          <label style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Karekod okut
+                            <input class="fc-input" type="text" placeholder="FC-U-0001" value="{{ kod }}" onChange="{{ kodYaz }}">
+                          </label>
+                          <button type="button" onClick="{{ kodOkut }}" class="fc-btn">Kontrol et</button>
+                          <button type="button" onClick="{{ kameraDegis }}" class="fc-btn fc-btn-ikincil">{{ kameraYazi }}</button>
+                          <sc-if value="{{ kameraAcik }}" hint-placeholder-val="{{ false }}">
+                            <video id="fc-kamera" muted playsinline aria-label="Kamera görüntüsü" style="flex: 1 1 100%; width: 100%; max-width: 420px; aspect-ratio: 4 / 3; object-fit: cover; background: #111111; border-radius: 10px"></video>
+                          </sc-if>
+                          <span style="flex: 1 1 100%; color: #5E5E5E; font-size: 13px">Üyenin (FC-U-…), tanışma biletinin (FC-T-…) ya da biletin (FC-B-…) kodunu kameraya gösterin ya da elle yazıp “Kontrol et”e basın. Önce kişinin adı ve daha önce girip girmediği çıkar; giriş “Girişi onayla” ile kaydedilir.</span>
+                        </form>
+                        <!-- İki aşamalı giriş: okunan kodun sahibi gösterilir, giriş "Girişi onayla" ile yazılır -->
+                        <sc-if value="{{ girisOnayVar }}" hint-placeholder-val="{{ false }}">
+                          <div class="fc-giris-onay" role="alertdialog" aria-label="Girişi onayla" style="{{ girisOnay.stil }}">
+                            <div style="display: flex; flex-direction: column; gap: 4px">
+                              <strong style="font-size: 22px">{{ girisOnay.ad }}</strong>
+                              <span style="font-size: 14px">{{ girisOnay.tur }} · {{ girisOnay.kod }}</span>
+                              <span style="font-size: 15px; font-weight: 700">{{ girisOnay.durum }}</span>
+                            </div>
+                            <div style="display: flex; gap: 10px; flex-wrap: wrap">
+                              <sc-if value="{{ girisOnay.girebilir }}" hint-placeholder-val="{{ true }}">
+                                <button type="button" class="fc-btn" onClick="{{ girisOnayla }}">Girişi onayla</button>
+                              </sc-if>
+                              <button type="button" class="fc-btn fc-btn-ikincil" onClick="{{ girisVazgec }}">{{ girisOnay.vazgecYazi }}</button>
+                            </div>
+                          </div>
+                        </sc-if>
+                        <sc-if value="{{ kodMesaj }}" hint-placeholder-val="{{ false }}">
+                          <p role="status" style="margin: 0; background: #111111; color: #FFFFFF; border-radius: 10px; padding: 10px 12px; font-weight: 600; font-size: 14px">{{ kodMesaj }}</p>
+                        </sc-if>
+                        <div style="max-height: 360px; overflow-y: auto; border: 1px solid #DADAD8; border-radius: 12px">
+                          <sc-for list="{{ ep.kisiler }}" as="k" hint-placeholder-count="6">
+                            <div style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #ECECEA; flex-wrap: wrap">
+                              <span style="flex: 1 1 180px; font-weight: 600">{{ k.ad }}</span>
+                              <a href="{{ k.telLink }}" style="color: #5E5E5E; font-size: 13px; font-variant-numeric: tabular-nums">{{ k.tel }}</a>
+                              <span style="color: #5E5E5E; font-size: 13px; font-variant-numeric: tabular-nums">{{ k.kod }}</span>
+                              <button type="button" aria-pressed="{{ k.basili }}" onClick="{{ k.degis }}" style="{{ k.stil }}">{{ k.yazi }}</button>
+                            </div>
+                          </sc-for>
+                        </div>
+                        <span style="color: #5E5E5E; font-size: 14px">{{ ep.beklemeListe }}</span>
+                        <span style="font-weight: 700">Katılımcılar: {{ ep.hepsiSayi }}</span>
+                        <sc-if value="{{ ep.biletliVar }}" hint-placeholder-val="{{ false }}">
+                          <div style="display: flex; flex-direction: column; gap: 6px">
+                            <strong style="font-size: 15px">Bilet alanlar</strong>
+                            <div style="border: 1px solid #DADAD8; border-radius: 12px">
+                              <sc-for list="{{ ep.biletliler }}" as="b" hint-placeholder-count="2">
+                                <div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #ECECEA; flex-wrap: wrap">
+                                  <span style="flex: 1 1 180px; font-weight: 600; overflow-wrap: anywhere">{{ b.ad }} <span style="font-weight: 400; color: #5E5E5E; font-size: 13px">{{ b.eposta }}</span> <a href="{{ b.telLink }}" style="font-weight: 400; color: #5E5E5E; font-size: 13px; font-variant-numeric: tabular-nums">{{ b.tel }}</a></span>
+                                  <span style="font-size: 14px">{{ b.adet }}</span>
+                                  <span style="color: #5E5E5E; font-size: 13px">{{ b.durum }}</span>
+                                </div>
+                              </sc-for>
+                            </div>
+                          </div>
+                        </sc-if>
+                        <sc-if value="{{ ep.tanismaVar }}" hint-placeholder-val="{{ false }}">
+                          <div style="display: flex; flex-direction: column; gap: 6px">
+                            <strong style="font-size: 15px">Tanışma rezervasyonları</strong>
+                            <div style="border: 1px solid #DADAD8; border-radius: 12px">
+                              <sc-for list="{{ ep.tanismalar }}" as="b" hint-placeholder-count="2">
+                                <div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #ECECEA; flex-wrap: wrap">
+                                  <span style="flex: 1 1 180px; font-weight: 600; overflow-wrap: anywhere">{{ b.ad }} <span style="font-weight: 400; color: #5E5E5E; font-size: 13px">{{ b.eposta }}</span> <a href="{{ b.telLink }}" style="font-weight: 400; color: #5E5E5E; font-size: 13px; font-variant-numeric: tabular-nums">{{ b.tel }}</a></span>
+                                  <span style="font-size: 13px">{{ b.referans }}</span>
+                                  <span style="color: #5E5E5E; font-size: 13px">{{ b.durum }}</span>
+                                </div>
+                              </sc-for>
+                            </div>
+                          </div>
+                        </sc-if>
+                        <button type="button" class="fc-btn fc-btn-ikincil" onClick="{{ muhasebeyeAktar }}" style="align-self: flex-start">Gelen sayısını muhasebeye aktar</button>
+                      </div>
+                    </sc-if>
+
+                    <sc-if value="{{ epIptal }}" hint-placeholder-val="{{ false }}">
+                      <div style="display: flex; flex-direction: column; gap: 14px">
+                        <sc-if value="{{ epIptalEdildi }}" hint-placeholder-val="{{ false }}">
+                          <div style="border: 2.5px solid #111111; border-radius: 12px; background: #FFF3C4; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+                            <span style="font-weight: 600">Bu etkinlik iptal edildi. Yanlışlıkla mı oldu?</span>
+                            <button type="button" class="fc-btn" onClick="{{ iptalGeriAl }}">İptali geri al</button>
+                          </div>
+                        </sc-if>
+                        <div role="group" aria-label="Ne yapılacak" style="display: flex; gap: 4px; flex-wrap: wrap">
+                          <sc-for list="{{ iptalTurler }}" as="t" hint-placeholder-count="2">
+                            <button type="button" class="{{ t.sinif }}" onClick="{{ t.sec }}">{{ t.ad }}</button>
+                          </sc-for>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+                          <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Neden
+                            <select class="fc-input" value="{{ iptal.neden }}" onChange="{{ iptalAlan.neden }}">
+                              <option value="Yağmur / hava durumu">Yağmur / hava durumu</option>
+                              <option value="Eğitmen ya da sanatçı gelemiyor">Eğitmen ya da sanatçı gelemiyor</option>
+                              <option value="Yeterli katılım yok">Yeterli katılım yok</option>
+                              <option value="Diğer">Diğer</option>
+                            </select>
+                          </label>
+                          <sc-if value="{{ iptalErtele }}" hint-placeholder-val="{{ true }}">
+                            <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Yeni tarih
+                              <input class="fc-input" type="date" value="{{ iptal.tarih }}" onChange="{{ iptalAlan.tarih }}">
+                            </label>
+                          </sc-if>
+                        </div>
+                        <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Duyuru metni (maille gider; sitede etkinliğin üstünde kurdeleyle görünür)
+                          <textarea class="fc-input" rows="3" value="{{ iptalMetin }}" onChange="{{ iptalAlan.mesaj }}" style="resize: vertical"></textarea>
+                        </label>
+                        <span style="color: #5E5E5E; font-size: 14px">{{ ep.alicilar }}</span>
+                        <sc-if value="{{ iptalMesaj }}" hint-placeholder-val="{{ false }}">
+                          <p role="status" style="margin: 0; background: #111111; color: #FFFFFF; border-radius: 10px; padding: 10px 12px; font-weight: 600; font-size: 14px">{{ iptalMesaj }}</p>
+                        </sc-if>
+                        <button type="button" class="fc-btn" onClick="{{ iptalDuyur }}" style="align-self: flex-start">Duyur</button>
+                      </div>
+                    </sc-if>
+                  </section>
+                </sc-if>
+                </div>
               </sc-for>
             </div>
             <sc-if value="{{ yaklasanYok }}" hint-placeholder-val="{{ false }}">
               <p style="margin: 0; color: #5E5E5E">Yaklaşan etkinlik yok. “Yeni etkinlik” ile ekleyin.</p>
-            </sc-if>
-
-            <!-- Seçili etkinlik: katılımcılar + karekodla yoklama / iptal-erteleme duyurusu -->
-            <sc-if value="{{ epAcik }}" hint-placeholder-val="{{ false }}">
-              <section id="etk-panel" style="background: #FFFFFF; border-radius: 14px; border: 2.5px solid #111111; box-shadow: 5px 5px 0 #111111; padding: 24px; display: flex; flex-direction: column; gap: 16px">
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
-                  <h3 style="margin: 0; font-size: 20px">{{ ep.baslik }}</h3>
-                  <button type="button" class="fc-btn fc-btn-ikincil" onClick="{{ epKapat }}" style="padding: 8px 14px; min-height: 40px; font-size: 14px">Kapat</button>
-                </div>
-
-                <sc-if value="{{ epYoklama }}" hint-placeholder-val="{{ true }}">
-                  <div style="display: flex; flex-direction: column; gap: 14px">
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px">
-                      <sc-for list="{{ ep.sayilar }}" as="k" hint-placeholder-count="3">
-                        <div style="border: 2px solid #111111; border-radius: 12px; padding: 12px 14px"><div style="color: #5E5E5E; font-size: 13px; font-weight: 600">{{ k.baslik }}</div><div style="font-size: 26px; font-weight: 700">{{ k.sayi }}</div></div>
-                      </sc-for>
-                    </div>
-                    <form style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; background: #F0F0EE; border-radius: 12px; padding: 14px">
-                      <label style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Karekod okut
-                        <input class="fc-input" type="text" placeholder="FC-U-0001" value="{{ kod }}" onChange="{{ kodYaz }}">
-                      </label>
-                      <button type="button" onClick="{{ kodOkut }}" class="fc-btn">Kontrol et</button>
-                      <button type="button" onClick="{{ kameraDegis }}" class="fc-btn fc-btn-ikincil">{{ kameraYazi }}</button>
-                      <sc-if value="{{ kameraAcik }}" hint-placeholder-val="{{ false }}">
-                        <video id="fc-kamera" muted playsinline aria-label="Kamera görüntüsü" style="flex: 1 1 100%; width: 100%; max-width: 420px; aspect-ratio: 4 / 3; object-fit: cover; background: #111111; border-radius: 10px"></video>
-                      </sc-if>
-                      <span style="flex: 1 1 100%; color: #5E5E5E; font-size: 13px">Üyenin (FC-U-…), tanışma biletinin (FC-T-…) ya da biletin (FC-B-…) kodunu kameraya gösterin ya da elle yazıp “Kontrol et”e basın. Önce kişinin adı ve daha önce girip girmediği çıkar; giriş “Girişi onayla” ile kaydedilir.</span>
-                    </form>
-                    <!-- İki aşamalı giriş: okunan kodun sahibi gösterilir, giriş "Girişi onayla" ile yazılır -->
-                    <sc-if value="{{ girisOnayVar }}" hint-placeholder-val="{{ false }}">
-                      <div class="fc-giris-onay" role="alertdialog" aria-label="Girişi onayla" style="{{ girisOnay.stil }}">
-                        <div style="display: flex; flex-direction: column; gap: 4px">
-                          <strong style="font-size: 22px">{{ girisOnay.ad }}</strong>
-                          <span style="font-size: 14px">{{ girisOnay.tur }} · {{ girisOnay.kod }}</span>
-                          <span style="font-size: 15px; font-weight: 700">{{ girisOnay.durum }}</span>
-                        </div>
-                        <div style="display: flex; gap: 10px; flex-wrap: wrap">
-                          <sc-if value="{{ girisOnay.girebilir }}" hint-placeholder-val="{{ true }}">
-                            <button type="button" class="fc-btn" onClick="{{ girisOnayla }}">Girişi onayla</button>
-                          </sc-if>
-                          <button type="button" class="fc-btn fc-btn-ikincil" onClick="{{ girisVazgec }}">{{ girisOnay.vazgecYazi }}</button>
-                        </div>
-                      </div>
-                    </sc-if>
-                    <sc-if value="{{ kodMesaj }}" hint-placeholder-val="{{ false }}">
-                      <p role="status" style="margin: 0; background: #111111; color: #FFFFFF; border-radius: 10px; padding: 10px 12px; font-weight: 600; font-size: 14px">{{ kodMesaj }}</p>
-                    </sc-if>
-                    <div style="max-height: 360px; overflow-y: auto; border: 1px solid #DADAD8; border-radius: 12px">
-                      <sc-for list="{{ ep.kisiler }}" as="k" hint-placeholder-count="6">
-                        <div style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #ECECEA; flex-wrap: wrap">
-                          <span style="flex: 1 1 180px; font-weight: 600">{{ k.ad }}</span>
-                          <a href="{{ k.telLink }}" style="color: #5E5E5E; font-size: 13px; font-variant-numeric: tabular-nums">{{ k.tel }}</a>
-                          <span style="color: #5E5E5E; font-size: 13px; font-variant-numeric: tabular-nums">{{ k.kod }}</span>
-                          <button type="button" aria-pressed="{{ k.basili }}" onClick="{{ k.degis }}" style="{{ k.stil }}">{{ k.yazi }}</button>
-                        </div>
-                      </sc-for>
-                    </div>
-                    <span style="color: #5E5E5E; font-size: 14px">{{ ep.beklemeListe }}</span>
-                    <span style="font-weight: 700">Katılımcılar: {{ ep.hepsiSayi }}</span>
-                    <sc-if value="{{ ep.biletliVar }}" hint-placeholder-val="{{ false }}">
-                      <div style="display: flex; flex-direction: column; gap: 6px">
-                        <strong style="font-size: 15px">Bilet alanlar</strong>
-                        <div style="border: 1px solid #DADAD8; border-radius: 12px">
-                          <sc-for list="{{ ep.biletliler }}" as="b" hint-placeholder-count="2">
-                            <div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #ECECEA; flex-wrap: wrap">
-                              <span style="flex: 1 1 180px; font-weight: 600; overflow-wrap: anywhere">{{ b.ad }} <span style="font-weight: 400; color: #5E5E5E; font-size: 13px">{{ b.eposta }}</span> <a href="{{ b.telLink }}" style="font-weight: 400; color: #5E5E5E; font-size: 13px; font-variant-numeric: tabular-nums">{{ b.tel }}</a></span>
-                              <span style="font-size: 14px">{{ b.adet }}</span>
-                              <span style="color: #5E5E5E; font-size: 13px">{{ b.durum }}</span>
-                            </div>
-                          </sc-for>
-                        </div>
-                      </div>
-                    </sc-if>
-                    <sc-if value="{{ ep.tanismaVar }}" hint-placeholder-val="{{ false }}">
-                      <div style="display: flex; flex-direction: column; gap: 6px">
-                        <strong style="font-size: 15px">Tanışma rezervasyonları</strong>
-                        <div style="border: 1px solid #DADAD8; border-radius: 12px">
-                          <sc-for list="{{ ep.tanismalar }}" as="b" hint-placeholder-count="2">
-                            <div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #ECECEA; flex-wrap: wrap">
-                              <span style="flex: 1 1 180px; font-weight: 600; overflow-wrap: anywhere">{{ b.ad }} <span style="font-weight: 400; color: #5E5E5E; font-size: 13px">{{ b.eposta }}</span> <a href="{{ b.telLink }}" style="font-weight: 400; color: #5E5E5E; font-size: 13px; font-variant-numeric: tabular-nums">{{ b.tel }}</a></span>
-                              <span style="font-size: 13px">{{ b.referans }}</span>
-                              <span style="color: #5E5E5E; font-size: 13px">{{ b.durum }}</span>
-                            </div>
-                          </sc-for>
-                        </div>
-                      </div>
-                    </sc-if>
-                    <button type="button" class="fc-btn fc-btn-ikincil" onClick="{{ muhasebeyeAktar }}" style="align-self: flex-start">Gelen sayısını muhasebeye aktar</button>
-                  </div>
-                </sc-if>
-
-                <sc-if value="{{ epIptal }}" hint-placeholder-val="{{ false }}">
-                  <div style="display: flex; flex-direction: column; gap: 14px">
-                    <sc-if value="{{ epIptalEdildi }}" hint-placeholder-val="{{ false }}">
-                      <div style="border: 2.5px solid #111111; border-radius: 12px; background: #FFF3C4; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
-                        <span style="font-weight: 600">Bu etkinlik iptal edildi. Yanlışlıkla mı oldu?</span>
-                        <button type="button" class="fc-btn" onClick="{{ iptalGeriAl }}">İptali geri al</button>
-                      </div>
-                    </sc-if>
-                    <div role="group" aria-label="Ne yapılacak" style="display: flex; gap: 4px; flex-wrap: wrap">
-                      <sc-for list="{{ iptalTurler }}" as="t" hint-placeholder-count="2">
-                        <button type="button" class="{{ t.sinif }}" onClick="{{ t.sec }}">{{ t.ad }}</button>
-                      </sc-for>
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
-                      <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Neden
-                        <select class="fc-input" value="{{ iptal.neden }}" onChange="{{ iptalAlan.neden }}">
-                          <option value="Yağmur / hava durumu">Yağmur / hava durumu</option>
-                          <option value="Eğitmen ya da sanatçı gelemiyor">Eğitmen ya da sanatçı gelemiyor</option>
-                          <option value="Yeterli katılım yok">Yeterli katılım yok</option>
-                          <option value="Diğer">Diğer</option>
-                        </select>
-                      </label>
-                      <sc-if value="{{ iptalErtele }}" hint-placeholder-val="{{ true }}">
-                        <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Yeni tarih
-                          <input class="fc-input" type="date" value="{{ iptal.tarih }}" onChange="{{ iptalAlan.tarih }}">
-                        </label>
-                      </sc-if>
-                    </div>
-                    <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Duyuru metni (maille gider; sitede etkinliğin üstünde kurdeleyle görünür)
-                      <textarea class="fc-input" rows="3" value="{{ iptalMetin }}" onChange="{{ iptalAlan.mesaj }}" style="resize: vertical"></textarea>
-                    </label>
-                    <span style="color: #5E5E5E; font-size: 14px">{{ ep.alicilar }}</span>
-                    <sc-if value="{{ iptalMesaj }}" hint-placeholder-val="{{ false }}">
-                      <p role="status" style="margin: 0; background: #111111; color: #FFFFFF; border-radius: 10px; padding: 10px 12px; font-weight: 600; font-size: 14px">{{ iptalMesaj }}</p>
-                    </sc-if>
-                    <button type="button" class="fc-btn" onClick="{{ iptalDuyur }}" style="align-self: flex-start">Duyur</button>
-                  </div>
-                </sc-if>
-              </section>
             </sc-if>
 
             <!-- İndirim kodları: bilet sepetinde "İndirim kodun var mı?" kutusuna yazılır -->
@@ -2457,13 +2458,13 @@ class Component extends DCLogic {
       const tasi = (m) => { if (!m || !(key in m) || yeniKey === key) return m; const { [key]: v, ...kalan } = m; return { ...kalan, [yeniKey]: v }; };
       const yeni = { ...eski, tarih, ad, saat: f.saat.trim(), tur: f.tur, kim: f.kim.trim(), metin: f.metin.trim(), link: f.link.trim(), kontenjan, min, afis: f.afis || '',
         satis: fiyat > 0 ? { fiyat, uye: f.uye, satilan: eski.satis ? eski.satis.satilan : 0 } : null };
-      const bitir = () => this.setState((s) => ({
+      const bitir = () => { this.setState((s) => ({
         etkinlikler: s.etkinlikler.map((x) => (`${x.tarih}|${x.ad}` === key ? yeni : x)),
         kayitlar: tasi(s.kayitlar[key] ? { ...s.kayitlar, [key]: { ...s.kayitlar[key], kontenjan } } : s.kayitlar),
         etkDurum: tasi(s.etkDurum),
         form: { ...this.BOS }, formAcik: false, formHata: '', duzKey: null, eklendiMesaj: tarih !== eski.tarih ? `“${ad}” tarihi ${tarih.split('-').reverse().join('.')} oldu ✓`
           : ad !== eski.ad ? `“${eski.ad}” adı “${ad}” oldu ✓` : `“${ad}” güncellendi.`,
-      }));
+      })); this.kartaDon(yeniKey); if (window.FC_ORTAK) window.FC_ORTAK.bildir(`“${ad}” kaydedildi ✓`); };
       if (!window.FCEtkinlikGuncelle || !eski.id) return bitir();
       this.setState({ formHata: 'Kaydediliyor…' });
       // Etkinliğin ürünleri yalnız seçim değiştiyse yazılır
@@ -2544,7 +2545,7 @@ class Component extends DCLogic {
         const gelen = k ? k.kayitli.length + (x.satis ? x.satis.satilan : 0) + (k.tanisma || 0) : 0;
         return gelen < x.min;
       });
-      // Panel sayfanın altında (etkinlik listesinden sonra) açılır: ekrana kaydırılır, yoksa düğme çalışmıyor gibi görünür
+      // Panel etkinliğin kartının hemen altında açılır; oraya kaydırılır
       const panel = (key, tur) => {
         this.setState({ sekme: 'etkinlikler', etkPanel: { key, mod: 'iptal' }, iptal: { tur, tarih: '', neden: 'Yeterli katılım yok', mesaj: '' }, iptalMesaj: '' });
         this.paneleKay();
@@ -2932,9 +2933,16 @@ class Component extends DCLogic {
     window.FCAyarKaydet(anahtar, yeni).then(() => window.FC_ORTAK.bildir(`${etiket} ${yeni ? 'açık' : 'kapalı'} ✓`),
       (h) => { this.setState({ [alan]: !yeni }); window.FC_ORTAK.bildir(h.message, true); });
   }
-  // Etkinlik paneli (katılımcılar / iptal) listenin altında açılır: ekrana kaydırılır (uzun listede görünmüyordu)
+  // Etkinlik paneli (katılımcılar / iptal) dokunulan etkinliğin kartının hemen altında açılır (22.12.2026; eskiden listenin sonundaydı)
   paneleKay() {
     setTimeout(() => { const p = document.getElementById('etk-panel'); if (p) scrollTo({ top: p.getBoundingClientRect().top + scrollY - 12, left: 0, behavior: 'smooth' }); }, 60);
+  }
+  // Panel kapanınca ya da düzenleme bitince aynı etkinliğin kartına dönülür (sayfanın başında ya da sonunda kalınmasın)
+  kartaDon(key) {
+    setTimeout(() => {
+      const k = [...document.querySelectorAll('.fc-etk-sira')].find((x) => x.dataset.etk === key);
+      if (k) scrollTo({ top: k.getBoundingClientRect().top + scrollY - 12, left: 0, behavior: 'smooth' });
+    }, 60);
   }
   // Üye profili: açılır ve ekrana kaydırılır (telefonda profil tablonun üstünde kalıyordu)
   profilAc(id) {
@@ -3376,7 +3384,7 @@ class Component extends DCLogic {
       };
       return {
         epAcik: true, epYoklama: p.mod === 'yoklama', epIptal: p.mod === 'iptal',
-        epKapat: () => { this.kameraKapat(); this.setState({ etkPanel: null }); },
+        epKapat: () => { this.kameraKapat(); this.setState({ etkPanel: null }); this.kartaDon(p.key); },
         ep: {
           baslik: `${ad} · ${tYaz(t)}${p.mod === 'iptal' ? ' · iptal / ertele' : ''}`,
           sayilar: [
@@ -4032,7 +4040,7 @@ class Component extends DCLogic {
       }),
       basvurularaGit: () => this.setState((st) => ({ sekme: 'basvurular', bvrAcik: { ...(st.bvrAcik || {}), dekont: true, bilet: true } })),
       formAc: () => this.setState({ formAcik: true, eklendiMesaj: '', duzKey: null, form: { ...this.BOS }, afisDurum: '' }),
-      formKapat: () => this.setState({ formAcik: false, form: { ...this.BOS }, formHata: '', duzKey: null, afisDurum: '' }),
+      formKapat: () => { const key = this.state.duzKey; this.setState({ formAcik: false, form: { ...this.BOS }, formHata: '', duzKey: null, afisDurum: '' }); if (key) this.kartaDon(key); },
       formBaslik: this.state.duzKey ? 'Etkinliği düzenle' : 'Yeni etkinlik', duzenlemede: !!this.state.duzKey,
       afisVar: !!this.state.form.afis, afisDurum: this.state.afisDurum || '',
       afisSec: (ev) => {
@@ -4095,6 +4103,7 @@ class Component extends DCLogic {
               return { kayitlar: { ...s.kayitlar, [key]: { ...kk, kontenjan: yeni, kayitli: [...kk.kayitli, ...kk.bekleme.slice(0, bos)], bekleme: kk.bekleme.slice(bos) } } };
             });
           },
+          anahtar: key, panelAcik: !!this.state.etkPanel && this.state.etkPanel.key === key,
           yoklamaAc: () => { this.setState({ etkPanel: { key, mod: 'yoklama' }, kod: '', kodMesaj: '' }); this.paneleKay(); },
           iptalAc: () => { this.setState({ etkPanel: { key, mod: 'iptal' }, iptal: { tur: 'ertele', tarih: '', neden: 'Yağmur / hava durumu', mesaj: '' }, iptalMesaj: '' }); this.paneleKay(); },
           duyuruDuzenle: () => this.setState({ sekme: 'eposta', sSecili: 'duyuru', sMesaj: '' }),
