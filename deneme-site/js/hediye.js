@@ -91,7 +91,7 @@
       </div>
       <h2>Kime?</h2>
       ${alan('alici', 'Hediye edeceğin kişinin adı *', 'maxlength="80" autocomplete="off"')}
-      ${alan('alici_eposta', 'Onun e-postası (isteğe bağlı)', 'type="email" autocomplete="off"', 'Yazarsan davetiye doğrudan ona gider. Boş bırakırsan sana gelir, istediğin gün sen iletirsin.')}
+      ${alan('alici_eposta', 'Onun e-postası *', 'type="email" autocomplete="off"', 'Ödemen onaylanınca davetiye doğrudan bu adrese gider.')}
       <fieldset style="border:0;margin:0;padding:0;min-width:0"><legend style="font-weight:600;font-size:14px;padding:0 0 8px">Davetiye şablonu</legend><div class="temalar">
         ${Object.entries(TEMA).map(([k, t], i) => `<label><input type="radio" name="tema" value="${k}" ${i ? '' : 'checked'}>${t[1]} ${t[0]}</label>`).join('')}</div></fieldset>
       <label class="alan">Notun<small>Hazır notu kullan ya da kendi notunu yaz.</small><textarea name="not" maxlength="300">${TEMA.dogumgunu[3]}</textarea></label>
@@ -135,7 +135,7 @@
   f.addEventListener('change', ciz);
   f.addEventListener('input', onizle);
 
-  const davetiyeYazi = (v) => (v.alici_eposta ? `Davetiye <strong>${kac(v.alici_eposta)}</strong> adresine gider.` : `Davetiye <strong>${kac(v.eposta)}</strong> adresine gelir; hediyeni istediğin zaman iletebilirsin.`);
+  const davetiyeYazi = (v) => `Davetiye <strong>${kac(v.alici_eposta)}</strong> adresine gider; sana da haber veririz.`;
   const tamam = (v) => bitti('Hediyen hazır! 🎁', `Ödemen alındı. ${davetiyeYazi(v)} Birkaç dakika sürebilir; gelmezse spam klasörüne de bakılsın.`);
 
   function kartBekle(h, v) {
@@ -170,8 +170,8 @@
     e.preventDefault();
     const v = Object.fromEntries(new FormData(f));
     ['alici', 'alici_eposta', 'not', 'ad', 'eposta', 'tel'].forEach((k) => { v[k] = v[k].trim(); });
-    const eksik = !v.alici ? 'Hediye edeceğin kişinin adını yaz.' : !v.ad || !v.eposta || !v.tel ? 'Senin bilgilerinde yıldızlı alanları doldur.'
-      : [v.eposta, v.alici_eposta].some((x) => x && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)) ? 'E-postayı kontrol et.' : !f.kvkk.checked ? 'Devam etmek için metinleri onayla.' : '';
+    const eksik = !v.alici ? 'Hediye edeceğin kişinin adını yaz.' : !v.alici_eposta ? 'Hediye edeceğin kişinin e-postasını yaz; davetiye ona gidecek.' : !v.ad || !v.eposta || !v.tel ? 'Senin bilgilerinde yıldızlı alanları doldur.'
+      : [v.eposta, v.alici_eposta].some((x) => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)) ? 'E-postayı kontrol et.' : !f.kvkk.checked ? 'Devam etmek için metinleri onayla.' : '';
     if (eksik) return hataYaz(eksik);
     const pencere = v.yol === 'kart' ? window.FCShopierPencere() : null;  // tıklama anında açılmalı, sonra engellenir
     gonder($('.dugme'), async () => {

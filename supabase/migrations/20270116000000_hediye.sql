@@ -1,12 +1,12 @@
 -- Forest Club Urla · hediye bileti ve hediye üyelik (22.12.2026). /hediye sayfasından alınır; ödeme etkinlik biletiyle aynı
--- yoldan gider (bilet_istekleri: havale + dekont ya da Shopier). Ödeme onaylanınca davetiye maili alacak kişiye, e-postası
--- yazılmadıysa alana gider. Bilette karekod davetiyededir. Üyelikte davetiyede hediye kodu vardır; alacak kişi /hediye/?kod=…
+-- yoldan gider (bilet_istekleri: havale + dekont ya da Shopier). Ödeme onaylanınca davetiye maili doğrudan
+-- alacak kişiye gider (e-postası zorunlu). Bilette karekod davetiyededir. Üyelikte davetiyede hediye kodu vardır; alacak kişi /hediye/?kod=…
 -- sayfasında bilgilerini yazar, 30 günlük üyeliği ödemesiz başlar (kod bir kez, 1 yıl içinde).
 
 alter table public.bilet_istekleri
   add column if not exists tur text not null default 'bilet' check (tur in ('bilet', 'uyelik')),
   add column if not exists hediye jsonb;
-comment on column public.bilet_istekleri.hediye is 'Hediye ise {alici, eposta (yoksa davetiye alana gider), not, tema}';
+comment on column public.bilet_istekleri.hediye is 'Hediye ise {alici, eposta (alanınkiyle aynıysa yazılmaz), not, tema}';
 
 create table if not exists public.uyelik_hediyeleri (
   kod text primary key,                            -- FC-H-XXXXXXXXXXXX
@@ -56,7 +56,8 @@ begin
   if p_yol not in ('havale', 'kart') then raise exception 'Ödeme yolu geçersiz.'; end if;
   if length(a_ad) < 2 or length(a_ad) > 80 then raise exception 'Hediye edeceğin kişinin adını yaz.'; end if;
   if a_ad ~* '(https?:|www\.|://|[@/\\<>*]|[[:alnum:]-]+\.[[:alpha:]]{2,})' then raise exception 'Kişinin adında bağlantı ya da e-posta olamaz.'; end if;
-  if a_ep is not null and (a_ep !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' or length(a_ep) > 160) then raise exception 'Hediye edeceğin kişinin e-postasını kontrol et.'; end if;
+  if a_ep is null then raise exception 'Hediye edeceğin kişinin e-postasını yaz; davetiye ona gidecek.'; end if;
+  if (a_ep !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' or length(a_ep) > 160) then raise exception 'Hediye edeceğin kişinin e-postasını kontrol et.'; end if;
   if length(a_not) > 300 then raise exception 'Notun en çok 300 karakter olabilir.'; end if;
   if a_not ~* '(https?:|www\.|://|[@<>]|FC-[A-Z]-|\.(com|net|org|info|biz|io|co|tr|me|ly|link|site|online|app|xyz|shop|store)\M)' then
     raise exception 'Notta bağlantı ya da e-posta olamaz.';
@@ -199,7 +200,7 @@ begin
 end $$;
 revoke execute on function public.bilet_onayla_(bigint, uuid) from public, anon, authenticated;
 
--- Hediye bilet, davetiyesi giden kişinin "Randevularım"ında görünür; alanınkinde değil (e-posta yazılmadıysa alanda)
+-- Hediye bilet, davetiyesi giden kişinin "Randevularım"ında görünür; alanınkinde değil
 create or replace function public.uye_biletlerim() returns table (kod text, etkinlik_id bigint, durum text)
   language sql stable security definer set search_path = public
   as $$
@@ -297,7 +298,7 @@ end $$;
 revoke execute on function public.bilet_anonimlestir() from public, anon, authenticated;
 
 insert into public.eposta_sablonlari (id, ad, ne_zaman, acik, gun, konu, metin, alanlar) values
-('hediye_bilet', 'Hediye davetiyesi: bilet', 'Hediye bilet ödenince alacak kişiye gider (e-postası yazılmadıysa alana). Karekod kendiliğinden eklenir.', true, null,
+('hediye_bilet', 'Hediye davetiyesi: bilet', 'Hediye bilet ödenince alacak kişiye gider. Karekod kendiliğinden eklenir.', true, null,
  '{gonderen} sana bir hediye gönderdi 🎁', '{baslik}
 
 Merhaba {ad},
@@ -315,7 +316,7 @@ See you under the trees.
 Sevgiler,
 Forest Club Urla
 Gatherings in Nature. 🌲', array['ad', 'baslik', 'gonderen', 'mesaj', 'biletler']::text[]),
-('hediye_uyelik', 'Hediye davetiyesi: üyelik', 'Hediye üyelik ödenince alacak kişiye gider (e-postası yazılmadıysa alana).', true, null,
+('hediye_uyelik', 'Hediye davetiyesi: üyelik', 'Hediye üyelik ödenince alacak kişiye gider.', true, null,
  '{gonderen} sana bir hediye gönderdi 🎁', '{baslik}
 
 Merhaba {ad},

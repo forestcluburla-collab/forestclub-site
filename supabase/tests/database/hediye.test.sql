@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(30);
+select plan(31);
 insert into auth.users (id, email) values ('00000000-0000-4000-8000-0000000000e1', 'hed-yon@test.invalid'), ('00000000-0000-4000-8000-0000000000e2', 'hed-uye@test.invalid');
 insert into yoneticiler (user_id, ad) values ('00000000-0000-4000-8000-0000000000e1', 'Hediye Yönetici');
 insert into uyeler (kod, ad, eposta, tel, user_id, baslangic, bitis, durum) values
@@ -14,10 +14,12 @@ select ok(not has_function_privilege('anon', 'public.hediye_istegi_ac(text,text,
   and not has_function_privilege('authenticated', 'public.hediye_kullan(text,text,text,text,boolean,boolean,boolean,boolean)', 'execute')
   and not has_function_privilege('authenticated', 'public.bilet_onayla_(bigint,uuid)', 'execute'), 'yalnız service_role');
 select throws_ok($$ select hediye_istegi_ac('bilet', 'Ali Veren', 'ali@test.invalid', '05320000000', (select k from t_k), '{"alici": ""}', 'yeni/1730000000000-hed00001', 'kart') $$, 'P0001', 'Hediye edeceğin kişinin adını yaz.', 'alıcı adı zorunlu');
-select throws_ok($$ select hediye_istegi_ac('bilet', 'Ali Veren', 'ali@test.invalid', '05320000000', (select k from t_k), '{"alici": "Ayşe", "not": "bak kotu.com"}', 'yeni/1730000000000-hed00001', 'kart') $$, 'P0001', 'Notta bağlantı ya da e-posta olamaz.', 'notta bağlantı olmaz');
+select throws_ok($$ select hediye_istegi_ac('bilet', 'Ali Veren', 'ali@test.invalid', '05320000000', (select k from t_k), '{"alici": "Ayşe", "eposta": "ayse@test.invalid", "not": "bak kotu.com"}', 'yeni/1730000000000-hed00001', 'kart') $$, 'P0001', 'Notta bağlantı ya da e-posta olamaz.', 'notta bağlantı olmaz');
 select throws_ok($$ select hediye_istegi_ac('bilet', 'Ali Veren', 'ali@test.invalid', '05320000000', (select k from t_k), '{"alici": "Ayşe", "eposta": "bozuk"}', 'yeni/1730000000000-hed00001', 'kart') $$, 'P0001', 'Hediye edeceğin kişinin e-postasını kontrol et.', 'bozuk e-posta');
 
--- Bilet: e-postalı, kart
+select throws_ok($$ select hediye_istegi_ac('uyelik', 'Ali Veren', 'ali@test.invalid', '05320000000', '[]', '{"alici": "Ayşe"}', 'yeni/1730000000000-hed00001', 'kart') $$, 'P0001', 'Hediye edeceğin kişinin e-postasını yaz; davetiye ona gidecek.', 'e-posta zorunlu');
+
+-- Bilet: kart
 create temp table t_1 as select hediye_istegi_ac('bilet', 'Ali Veren', 'ali@test.invalid', '05320000000', (select k from t_k),
   '{"alici": "Hediye Üye", "eposta": "HED-UYE@test.invalid", "not": "İyi ki doğdun.Çiçek gibi bir yaş olsun", "tema": "dogumgunu"}', 'yeni/1730000000000-hed00001', 'kart') as r;
 select is((select (r ->> 'tutar')::numeric from t_1), 1000::numeric, 'tam fiyat');
@@ -31,10 +33,10 @@ select is((select count(*) from eposta_kuyrugu where sablon = 'bilet' and alici 
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-4000-8000-0000000000e2', 'role', 'authenticated')::text, true);
 select is((select count(*) from uye_biletlerim())::int, 1, 'bilet alacak üyenin Randevularım''ında');
 
--- Bilet: e-postasız → davetiye alana
-create temp table t_2 as select hediye_istegi_ac('bilet', 'Ali Veren', 'ali@test.invalid', '05320000000', (select k from t_k), '{"alici": "Zeynep"}', 'yeni/1730000000000-hed00002', 'kart') as r;
+-- Bilet: aynı e-posta yazıldıysa davetiye o adrese, ikinci bilgi maili yok
+create temp table t_2 as select hediye_istegi_ac('bilet', 'Ali Veren', 'ali@test.invalid', '05320000000', (select k from t_k), '{"alici": "Zeynep", "eposta": "ali@test.invalid"}', 'yeni/1730000000000-hed00002', 'kart') as r;
 select is(bilet_kart_odendi((select (r ->> 'id')::bigint from t_2), 'SIP-HED-2', 1000) ->> 'durum', 'onaylandi', 'ikinci hediye');
-select is((select veri ->> 'ad' from eposta_kuyrugu where sablon = 'hediye_bilet' and alici = 'ali@test.invalid'), 'Zeynep', 'e-posta yoksa davetiye alana gider');
+select is((select veri ->> 'ad' from eposta_kuyrugu where sablon = 'hediye_bilet' and alici = 'ali@test.invalid'), 'Zeynep', 'aynı e-postaya davetiye gider');
 
 -- Üyelik: havale + yönetici onayı
 create temp table t_3 as select hediye_istegi_ac('uyelik', 'Ali Veren', 'ali@test.invalid', '05320000000', '[]', '{"alici": "Yeni Kişi", "eposta": "yeni-kisi@test.invalid"}', 'yeni/1730000000000-hed00003', 'havale') as r;

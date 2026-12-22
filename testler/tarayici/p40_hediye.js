@@ -60,11 +60,14 @@ const etk = (id, ek) => ({ id, tarih: gun(6), saat: '10.00', tur: 'yoga', ad: `Y
       await p.locator('.temalar label', { hasText: 'Teşekkür' }).click();
       dogru(await p.locator('[name=not]').inputValue() === 'Kendi notum' && /TEŞEKKÜR EDERİM[\s\S]*“Kendi notum”/.test(await p.locator('.davetiye').innerText()), `${ad}: kendi notu korundu, önizleme canlı`);
       const doldur = async () => {
-        await p.locator('[name=alici]').fill('Pelin'); await p.locator('[name=not]').fill('İyi ki doğdun <b>Pelin</b>');
+        await p.locator('[name=alici]').fill('Pelin'); await p.locator('[name=alici_eposta]').fill('pelin@posta.test'); await p.locator('[name=not]').fill('İyi ki doğdun <b>Pelin</b>');
         await p.locator('[name=ad]').fill('Ali Veren'); await p.locator('[name=eposta]').fill('ali@posta.test'); await p.locator('[name=tel]').fill('0532 000 00 00');
         await p.locator('[name=kvkk]').check();
       };
       await doldur();
+      await p.locator('[name=alici_eposta]').fill('');
+      await p.getByRole('button', { name: 'Kartla öde' }).click();
+      dogru(/e-postasını yaz/.test(await p.locator('.hata').innerText()) && !giden.length, `${ad}: alacak kişinin e-postası zorunlu`);
       await p.locator('[name=alici_eposta]').fill('pelin@posta.test');
       const soz = y.ctx.waitForEvent('page');
       await p.getByRole('button', { name: 'Kartla öde' }).click();
