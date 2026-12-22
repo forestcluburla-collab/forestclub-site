@@ -20,6 +20,8 @@ const gorunur = (page, sec) => page.evaluate((s) => { const e = document.querySe
       const s = await sayfaAc(tarayici, veri, null);
       await s.page.setViewportSize({ width: 1440, height: 900 });
       await s.page.addInitScript((d) => { window.FC_GOK_TEST = d; }, durum);
+      // Yılbaşı süsleri yağmurun yerine kar gösterir (js/yilbasi.js, 7 Ocak 2027'ye kadar); gökyüzü süssüz denetlenir
+      await s.page.route('**/js/yilbasi.js**', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
       await s.page.goto(`${SITE}/`);
       await s.page.waitForSelector('#kok .fs-gok');
       await s.page.waitForTimeout(2300);  // geçişler (opacity 2 sn)

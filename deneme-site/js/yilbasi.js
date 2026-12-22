@@ -22,6 +22,7 @@
 .yb-kar{overflow:hidden}.yb-kar i{position:absolute;top:-14px;border-radius:50%;background:#fff;border:1.5px solid #111;animation:yb-dus linear infinite}@keyframes yb-dus{50%{transform:translate(20px,calc(var(--h)*.5))}100%{transform:translate(-8px,calc(var(--h) + 20px))}}
 .yb-tabela{font:700 30px/1 'Amatic SC',cursive;background:#C9E33A;border:3px solid #111;border-radius:12px;box-shadow:4px 4px 0 #111;padding:8px 14px;transform:rotate(-2deg);text-align:center;color:#111;white-space:nowrap}.yb-tabela b{display:block;font:700 13px Figtree,sans-serif;margin-top:4px}
 #iletisim{margin-top:270px !important}.fs-ilk-ekran .fs-yagmur{display:none !important}
+#yb>.yb-dur *{animation:none}#yb>.yb-kar.yb-dur i{display:none}
 @media(prefers-reduced-motion:reduce){.yb-yan,.yb-kar i{animation:none}}`;
   document.head.append(st);
   const yb = document.createElement('div'); yb.id = 'yb'; yb.setAttribute('aria-hidden', 'true'); document.body.append(yb);
@@ -30,11 +31,13 @@
   const R = (q) => { const e = typeof q === 'string' ? [...document.querySelectorAll(q)].find((x) => x.getBoundingClientRect().width > 0) : q; if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height } : null; };
   const gun = Math.round((Date.parse('2027-01-01') - Date.parse(BUGUN)) / 864e5), ing = () => document.documentElement.lang === 'en';
   const tabela = () => ing() ? `Happy New Year!${gun > 0 ? `<b>${gun} day${gun > 1 ? 's' : ''} to 2027</b>` : ''}` : `Yeni yılın kutlu olsun!${gun > 0 ? `<b>2027’ye ${gun} gün</b>` : ''}`;
+  // Ekranda görünmeyen süsün animasyonu çalışmaz (telefon yorulmasın)
+  const goz = new IntersectionObserver((xs) => xs.forEach((x) => x.target.classList.toggle('yb-dur', !x.isIntersecting)), { rootMargin: '80px' });
   let once = '';
   function ciz() {
     const W = document.documentElement.clientWidth, tel = W < 700;
     const olcu = JSON.stringify([W, ing(), document.documentElement.scrollHeight, R('.fs-ilk-ekran'), R('.fs-ilk-ekran header img'), R('#ust .fs-tv-govde'), R('#kulup'), R('#iletisim'), [...document.querySelectorAll('.fs-urun')].length]);
-    if (olcu === once) return; once = olcu; yb.textContent = '';
+    if (olcu === once) return; once = olcu; goz.disconnect(); yb.textContent = '';
     const ilk = R('.fs-ilk-ekran'), tv = R('#ust .fs-tv-govde'), logo = R('.fs-ilk-ekran header img');
     if (ilk) {
       kar(0, 0, W, ilk.h, tel ? 34 : 80); koy(karYer(W), 0, ilk.h - 46, W, 'yb-d'); koy(isikDizisi(W, tel ? 18 : 30), 0, 0, W, 'yb-d');
@@ -52,5 +55,6 @@
     const alt = R('#iletisim'); if (alt) { const y = alt.y - 22; koy(karYer(W), 0, y - 48, W, 'yb-d'); const s = tel ? .62 : W < 1060 ? .8 : 1, o = W / 2;
       koy(AGAC, tel ? o - 188 : Math.max(16, o - 470), y - 28 - 245 * s, 200 * s); koy(ADAM, tel ? o + 112 : Math.min(o + 330, W - 130), y - 26 - 165 * s, 120 * s); koy(ing() ? 'See you in the forest in 2027' : '2027’de ormanda görüşürüz', o - (tel ? 62 : 190), y - (tel ? 128 : 150), 0, 'yb-tabela').style.fontSize = tel ? '21px' : '46px'; }
   }
-  ciz(); setInterval(ciz, 700); addEventListener('resize', ciz);
+  const yenile = () => { const o = once; ciz(); if (o !== once) [...yb.children].forEach((e) => goz.observe(e)); };
+  yenile(); setInterval(yenile, 700); addEventListener('resize', yenile);
 })();
