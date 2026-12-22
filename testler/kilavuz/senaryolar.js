@@ -40,6 +40,18 @@ ekle('elden-odeme', 'Elden ödeme gir', 'Aidatı nakit verdiyse', 'Üyelik 30 g�
   await s.yazi('Tutarı ve tarihi kontrol et'); await kaydir(s, s.alan('Tutar (TL)'), 1.2); await kaydir(s, s.alan('Tarih'), 1.2);
   await s.yazi('“Kaydet”e dokun'); await s.bas(s.dugme('Kaydet'), { sonra: 2 }); void f;
 });
+ekle('kayit-sil', 'Yanlış gelir ya da gideri sil', 'Muhasebeye yanlış yazdıysan', 'Şimdi doğrusunu yeniden gir.', async (s) => {
+  await s.sekme('Muhasebe'); await s.yazi('Yanlış kaydın yanındaki “Sil”e dokun');
+  await s.bas(s.f.getByRole('button', { name: /^Sil: Kahve/ }).first(), { pencere: ['Kahve ve meyve · 1.200 TL silinsin mi? Geri alınamaz.'], sonra: 2.2 });
+  await s.yazi('Doğrusunu “Gider ekle” ile gir'); await s.goster(s.dugme('Gider ekle'), 1.8);
+});
+ekle('uye-duzelt', 'Üyenin bilgilerini düzelt', 'Ad, telefon, e-posta, bitiş günü', 'Üyeye mail gitmez.', async (s) => {
+  await s.sekme('Üyeler'); await s.yazi('Üyenin adına dokun'); await s.bas(s.f.locator('td:visible, div:visible').filter({ hasText: /^\s*Selin Demir\s*$/ }).first());
+  await s.yazi('“Bilgileri düzelt”e dokun'); await s.bas(s.dugme('Bilgileri düzelt'));
+  await s.yazi('Yanlış olanı düzelt'); await s.yaz(s.alan('Ad soyad'), 'Selin Demirel', { sonra: 0.8 });
+  await s.yazi('Bitiş günü de buradan değişir'); await s.tarih(s.alan('Üyelik bitiş günü'), s.gun(20));
+  await s.yazi('“Değişikliği kaydet”e dokun'); await s.bas(s.dugme('Değişikliği kaydet'), { sonra: 2.2 });
+});
 ekle('uye-not', 'Üyeye not yaz', 'Üye bu notu görmez', 'Not kendiliğinden kaydolur.', async (s) => {
   await s.sekme('Üyeler'); await s.yazi('Üyenin adına dokun'); await s.bas(s.f.locator('td:visible, div:visible').filter({ hasText: /^\s*Selin Demir\s*$/ }).first());
   await s.yazi('“Yönetici notu”na yaz'); await s.yaz(s.alan('Yönetici notu'), 'Seramik atölyesinde yardım etmek istiyor.', { sonra: 2 });

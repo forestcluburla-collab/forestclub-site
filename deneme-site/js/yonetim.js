@@ -651,6 +651,7 @@
     const senkronAdet = new Map(FC.envanter.map((e) => [e.id, e.adet]));
     // Yazılmakta olan satırlar (geçici numara → numara gelince yapılacak son düzenleme / silme)
     const yazilanH = new Map();
+    const sessizH = new Set();
     const yazilanE = new Map();
     // Kayıt listesini sunucunun dediğiyle eşitler (uye_id → panelin kişi sırası); bu değişiklik yeniden yazılmaz
     const kisiSira = () => new Map(FC.DEMO.kisiler.map((k, i) => [k.id, i]));
@@ -690,6 +691,39 @@
         hareket: { id: data.hareket_id, tarih, tur: 'gelir', tutar, kasa: 'nakit', hedef: '', kategori: 'Aidat', etk: '',
           aciklama: `Aidat · ${data.ad}`, belge: data.ref, otomatik: true, odeme: 'elden' },
       };
+    };
+
+    // Muhasebe kaydını siler (hareket_sil); üyelik ödemesiyse üyelik 30 günü de sunucuda geri alınır
+    window.FCHareketSil = async (h) => {
+      if (yazilanH.has(h.id)) { bildir('Kayıt henüz yazılıyor; birkaç saniye sonra deneyin.', true); throw new Error('yazılıyor'); }
+      const { data, error } = await sb.rpc('hareket_sil', { p_id: h.id });
+      if (error) { bildir(`Silinemedi: ${error.message}`, true); throw new Error(error.message); }
+      bilinenH.delete(h.id);  // satır listeden çıkınca ikinci kez silme isteği gitmesin
+      if (!data.uye_id) return bildir('Silindi ✓');
+      const k = FC.DEMO.kisiler.find((x) => x.id === data.uye_id);
+      if (k) {
+        const i = k.odemeler.findIndex((o) => o.tarih === h.tarih && o.yol === h.odeme);
+        if (i >= 0) k.odemeler.splice(i, 1);
+        Object.assign(k, { bitis: data.bitis, bas: data.baslangic, durum: data.bitis ? (data.bitis >= bugun() ? 'aktif' : 'doldu') : 'basvuru' });
+      }
+      bildir(`Silindi ✓ ${data.ad}: ${data.bitis ? `üyelik bitişi ${trTarih(data.bitis)}` : 'üyeliği başlamamış duruma döndü'}`);
+      if (data.tur === 'dekont') setTimeout(() => { location.hash = 'basvurular'; location.reload(); }, 1500);
+    };
+    // Üyenin adı / telefonu / e-postası / bitişi: yalnız değişen alanlar (uye_duzelt)
+    window.FCUyeDuzelt = async (id, fark) => {
+      const { data, error } = await sb.rpc('uye_duzelt', { p_uye: id, p_ad: fark.ad ?? null, p_tel: fark.tel ?? null, p_eposta: fark.eposta ?? null, p_bitis: fark.bitis ?? null });
+      if (error) throw new Error(error.message);
+      const k = FC.DEMO.kisiler.find((x) => x.id === id);
+      const eskiAd = k.ad;
+      Object.assign(k, { ad: data.ad, tel: data.tel || '', eposta: data.eposta, bitis: data.bitis, durum: data.bitis ? (data.bitis >= bugun() ? 'aktif' : 'doldu') : 'basvuru' });
+      if (eskiAd !== data.ad) {
+        panel.setState((s) => ({ hareketler: s.hareketler.map((h) => {
+          if (!h.otomatik || h.aciklama !== `Aidat · ${eskiAd}` || FC.DEMO.kisiler.some((x) => x.id !== id && x.ad === eskiAd)) return h;
+          sessizH.add(h.id);
+          return { ...h, aciklama: `Aidat · ${data.ad}` };
+        }) }));
+      }
+      bildir('Üye bilgileri kaydedildi ✓');
     };
 
     // Tek etkinliğin paylaşım bağlantısı (/e/<id>: önizlemede afiş, açılınca kart); kaydedilmemiş etkinlikte null
@@ -833,6 +867,7 @@
                 bildir('Muhasebeye kaydedildi. Üyeliği uzatmak için Ana sayfadaki “Elden ödeme gir”i kullanın; bu kayıt üyeliği uzatmaz.', true);
               } else bildir('Muhasebeye kaydedildi ✓');
             });
+          } else if (sessizH.delete(h.id)) {  // sunucu zaten yazdı (uye_duzelt)
           } else if (eski && !esit(hareketSatiri(eski), hareketSatiri(h))) {
             if (yazilanH.has(h.id)) yazilanH.get(h.id).guncel = hareketSatiri(h);
             else yaz(sb.from('muhasebe_hareketleri').update(hareketSatiri(h)).eq('id', h.id).select('id'), 'Güncellendi ✓');
