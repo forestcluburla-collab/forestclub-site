@@ -349,7 +349,8 @@
       notlar: c.notlar || '',
     }));
     // Bilet dekontları (yalnız dekontu yüklenmiş istekler)
-    const kalemYazi = (i) => i.kalemler.map((k) => `${b.etkinlikAd.get(k.etkinlik_id) || 'Etkinlik'} × ${k.adet}`).join(', ');
+    const kalemYazi = (i) => (i.tur === 'uyelik' ? 'Üyelik · 30 gün' : biletKalem(i)) + (i.hediye ? ` · 🎁 Hediye: ${i.hediye.alici || ''}` : '');
+    const biletKalem = (i) => i.kalemler.map((k) => `${b.etkinlikAd.get(k.etkinlik_id) || 'Etkinlik'} × ${k.adet}`).join(', ');
     const bIstek = b.biletIstekleri.filter((i) => i.yuklendi).sort((x, y) => y.created_at.localeCompare(x.created_at));
     // Ödeme yolu: havale (dekont), nakit (girişte; parayı alınca onaylanır), kart (Shopier; kendiliğinden kesinleşir)
     const YOL = { havale: 'Havale · dekont', nakit: 'Kapıda nakit', kart: 'Kart · Shopier' };

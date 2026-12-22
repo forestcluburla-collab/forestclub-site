@@ -56,7 +56,7 @@ function zenginMetinYap(metin: string): string {
 const TEK_URL = /^https:\/\/\S+$/;
 function dugmeYap(u: string): string {
   const ad = /\/dekont/.test(u) ? 'Dekontu yükle' : /sifre|recovery|token=|type=/i.test(u) ? 'Şifreni belirle'
-    : /\/e\/\d/.test(u) ? 'Yerini ayır' : /\/uyelik/.test(u) ? 'Üyeliğe git' : /\/yonetim/.test(u) ? 'Planlamayı aç' : /\/anket|puan/.test(u) ? 'Ankete katıl' : 'Bağlantıyı aç';
+    : /\/hediye/.test(u) ? 'Hediyeni aç' : /\/e\/\d/.test(u) ? 'Yerini ayır' : /\/uyelik/.test(u) ? 'Üyeliğe git' : /\/yonetim/.test(u) ? 'Planlamayı aç' : /\/anket|puan/.test(u) ? 'Ankete katıl' : 'Bağlantıyı aç';
   return `<p style="margin:4px 0 18px"><a href="${kacir(u)}" style="display:inline-block;background:#111111;color:#FFFFFF;`
     + `font:700 15px Figtree,Helvetica,Arial,sans-serif;text-decoration:none;padding:12px 24px;border-radius:999px">${ad} →</a></p>`;
 }
@@ -67,7 +67,7 @@ export const LOGO = '/_blob/1446f01d4f1e77e517c2b5c1ed9e8882.png';
 
 // Kulüp görünümlü mail (üyelere duyuru): üstte logo, siyah çerçeveli kart, altta sırayla görseller ve siteye düğme.
 // Tablo düzeni: Gmail/Outlook/Apple Mail'de aynı görünsün diye. Karekod eki kartın içindeki <!--ek--> yerine konur.
-export function markaliHtmlYap(metin: string, site: string, resimler: unknown = [], dugme = false): string {
+export function markaliHtmlYap(metin: string, site: string, resimler: unknown = [], dugme = false, hediye = false): string {
   const kok = String(site || '').replace(/\/$/, '');
   const liste = (Array.isArray(resimler) ? resimler : []).map(String).filter((r) => RESIM.test(r)).slice(0, 10);
   // Afişe tıklayınca afişin kendisi tam boy açılır (siteye gitmez)
@@ -85,6 +85,11 @@ export function markaliHtmlYap(metin: string, site: string, resimler: unknown = 
     + '<span style="font:700 13px Figtree,Helvetica,Arial,sans-serif;letter-spacing:.24em">FOREST CLUB URLA</span></a></td></tr>'
     + '<tr><td style="background:#FFFFFF;border:3px solid #111111;border-radius:16px;padding:26px 26px 12px">'
     + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'
+    // Hediye davetiyesi: kırmızı kurdele (resimsiz; her posta kutusunda görünür)
+    + (hediye ? '<tr><td style="padding:0 0 18px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
+      + '<td style="font-size:0;line-height:0"><div style="height:14px;background:#D3202A">&nbsp;</div></td>'
+      + '<td width="64" align="center" style="font-size:44px;line-height:52px">🎀</td>'
+      + '<td style="font-size:0;line-height:0"><div style="height:14px;background:#D3202A">&nbsp;</div></td></tr></table></td></tr>' : '')
     + `<tr><td style="font:16px/1.6 Figtree,Helvetica,Arial,sans-serif;color:#111111">${zenginMetinYap(metin)}</td></tr>`
     + '<tr><td><!--ek--></td></tr>'
     + gorseller
@@ -101,8 +106,8 @@ export function markaliHtmlYap(metin: string, site: string, resimler: unknown = 
 export interface Ileti { konu: string; metin: string; html: string }
 
 // markali: { site } verilirse kulüp görünümlü HTML (veri.resimler görselleri eklenir; dugme: "Programa göz at")
-export function iletiYap(konu: string, metin: string, veri: Record<string, unknown>, markali?: { site: string; dugme?: boolean }): Ileti {
+export function iletiYap(konu: string, metin: string, veri: Record<string, unknown>, markali?: { site: string; dugme?: boolean; hediye?: boolean }): Ileti {
   const doluMetin = doldur(metin, veri);
   return { konu: doldur(konu, veri).replace(/[\r\n]+/g, ' ').trim(), metin: markali ? doluMetin.replace(/\*\*([^*\n]+)\*\*/g, '$1') : doluMetin,
-    html: markali ? markaliHtmlYap(doluMetin, markali.site, veri.resimler, !!markali.dugme) : htmlYap(doluMetin) };
+    html: markali ? markaliHtmlYap(doluMetin, markali.site, veri.resimler, !!markali.dugme, !!markali.hediye) : htmlYap(doluMetin) };
 }

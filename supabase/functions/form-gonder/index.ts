@@ -10,6 +10,7 @@
 // Etkinliğe özel ürün: "urun_siparis" (v.yol: kart | havale | nakit; yalnız etkinlik saatinin çevresinde, kural sunucuda).
 // v.secki = true: Seçki (/secki) siparişi; etkinliksiz, her zaman açık, yalnız kart ya da havale, teslim buluşmada elden.
 // Kart Shopier penceresi açar; havale imzalı dekont adresi verir, dekont yüklenince "urun_kaydet"; nakit standda ödenir (standda kart / POS yok).
+// "hediye_ac": /hediye sayfasından bilet ya da 30 günlük üyelik hediyesi; "hediye_kullan": davetiyedeki üyelik kodu.
 // "ozel_form": gizli bağlantılı özel form; girişsiz, ad + e-postayla (anahtar sunucuda denetlenir).
 // "dugun": /dugun/ sayfasındaki düğün tasarım talebi (seçimler kimlikle gelir, sunucuda adlarına çevrilir); özel davet
 // bağlantısından gelirse "davet" anahtarı talebi davete bağlar.
@@ -24,7 +25,7 @@ import { odemeUrunuAc, shopierHazir } from '../_ortak/shopier.ts';
 
 // Saatlik sınırlar (IP başına); "hepsi" bütün türlerin toplamı
 const SINIR: Record<string, number> = {
-  basvuru: 5, tanisma: 5, cagri: 5, gonullu: 5, dekont_adres: 10, dekont_kaydet: 10, destek: 10, bilet_adres: 10, bilet_kaydet: 10, uyelik_kart: 10, urun_siparis: 10, urun_kaydet: 10, ozel_form: 40, dugun: 5, hepsi: 60,
+  basvuru: 5, tanisma: 5, cagri: 5, gonullu: 5, dekont_adres: 10, dekont_kaydet: 10, destek: 10, bilet_adres: 10, bilet_kaydet: 10, hediye_ac: 10, hediye_kullan: 10, uyelik_kart: 10, urun_siparis: 10, urun_kaydet: 10, ozel_form: 40, dugun: 5, hepsi: 60,
 };
 // yol zaten Turnstile'lı "dekont_adres" / "bilet_adres" adımında verildi
 const TURNSTILE_GEREKMEZ = new Set(['dekont_kaydet', 'bilet_kaydet', 'urun_kaydet']);
@@ -141,8 +142,34 @@ function adDenetle(v: Record<string, unknown>): void {
   }
 }
 
+// Etkinlik bileti (kendisi ya da hediye) için Shopier ödeme sayfası
+async function biletKartSayfasi(istek: { id: number; tutar: number }, kalemler: { etkinlik: number; adet: number }[], donus: string): Promise<string> {
+  const site = (Deno.env.get('SITE_ADRESI') || 'https://www.forestcluburla.com').replace(/\/$/, '');
+  // Ürün adı sepetteki bütün etkinlikleri sayar (kişi kaç etkinliğe bilet aldığını Shopier'de de görsün);
+  // görsel ilk etkinliğin afişi
+  const ids = kalemler.map((k: { etkinlik: number }) => k.etkinlik);
+  const { data: etkler } = await servisIstemcisi().from('etkinlikler').select('id, ad, tarih, saat, afis').in('id', ids);
+  const sirali = ids.map((id: number) => (etkler || []).find((e: { id: number }) => e.id === id)).filter(Boolean) as { id: number; ad: string; tarih: string; saat: string | null; afis: string | null }[];
+  const adet = (id: number) => kalemler.find((k: { etkinlik: number }) => k.etkinlik === id)?.adet || 0;
+  const trTarih = (t: string) => t.split('-').reverse().join('.');
+  const baslik = sirali.length > 1
+    ? `${sirali.length} etkinlik bileti: ${sirali.map((e) => e.ad).join(' + ')}`
+    : `${sirali[0]?.ad || 'Etkinlik'} bileti · ${adet(sirali[0]?.id)} kişi`;
+  const aciklama = sirali.map((e) => `• ${e.ad} · ${trTarih(e.tarih)}${e.saat ? ` · ${e.saat}` : ''} · ${adet(e.id)} kişi`).join('\n');
+  const ilk = sirali[0];
+  // Paylaşım için üretilen JPG kopyası (afisler/paylas/<ad>.jpg; WhatsApp önizlemesindeki) her zaman Shopier'e uygun;
+  // yoksa afişin kendisi (jpg / png ise), o da yoksa logo
+  const m = /^(https:\/\/[^/]+\/storage\/v1\/object\/public\/afisler\/)([^/?#]+?)\.[a-z]+$/i.exec(ilk?.afis || '');
+  const kucuk = m ? `${m[1]}paylas/${m[2]}.jpg` : null;
+  const kucukVar = kucuk ? await fetch(kucuk, { method: 'HEAD' }).then((r) => r.ok, () => false) : false;
+  const { urun, sayfa } = await odemeUrunuAc({ baslik: `Forest Club Urla · ${baslik}`, aciklama, tutar: Number(istek.tutar), ref: `FC-BILET-${istek.id}`,
+    donus: `${site}${donus}`, gorsel: kucukVar ? kucuk : (ilk?.afis || null) });
+  await rpc('bilet_shopier_urun', { p_id: istek.id, p_urun: urun });
+  return sayfa;
+}
+
 // KVKK onayı (tanışma, bilet, ürün siparişi, özel form): kutu işaretli olmalı; kayıt açılınca onay yazılır
-const KVKK_GEREKEN = new Set(['tanisma', 'bilet_adres', 'urun_siparis', 'ozel_form']);
+const KVKK_GEREKEN = new Set(['tanisma', 'bilet_adres', 'hediye_ac', 'hediye_kullan', 'urun_siparis', 'ozel_form']);
 async function rizaYaz(tur: string, eposta: unknown): Promise<void> {
   const ep = metin(eposta, 200).trim().toLowerCase();
   if (!ep) return;
@@ -174,7 +201,7 @@ async function isle(tur: string, v: Record<string, unknown>, baglam: { ip: strin
   // Giriş yapmış üye (bilet) KVKK'yı üyelikte onayladı; ziyaretçi kutuyu işaretlemeli
   const uyeOturumu = tur === 'bilet_adres' && typeof v.oturum === 'string' && v.oturum.length > 0;
   if (KVKK_GEREKEN.has(tur) && v.kvkk !== true && !uyeOturumu) throw new KullaniciHatasi('Devam etmek için KVKK aydınlatma metnini onayla.');
-  if (tur === 'basvuru' || tur === 'tanisma' || tur === 'bilet_adres' || tur === 'urun_siparis' || tur === 'gonullu') await acildiMi();
+  if (tur === 'basvuru' || tur === 'tanisma' || tur === 'bilet_adres' || tur === 'hediye_ac' || tur === 'hediye_kullan' || tur === 'urun_siparis' || tur === 'gonullu') await acildiMi();
   switch (tur) {
     case 'basvuru':
       return rpc('basvuru_yap', {
@@ -235,33 +262,48 @@ async function isle(tur: string, v: Record<string, unknown>, baglam: { ip: strin
         if (error) console.error('olcum', error);  // ölçüm yazılamazsa bilet akışı durmaz
       }
       if (odemeYolu === 'kart') {
-        const site = (Deno.env.get('SITE_ADRESI') || 'https://www.forestcluburla.com').replace(/\/$/, '');
-        // Ürün adı sepetteki bütün etkinlikleri sayar (kişi kaç etkinliğe bilet aldığını Shopier'de de görsün);
-        // görsel ilk etkinliğin afişi
-        const ids = kalemler.map((k: { etkinlik: number }) => k.etkinlik);
-        const { data: etkler } = await servisIstemcisi().from('etkinlikler').select('id, ad, tarih, saat, afis').in('id', ids);
-        const sirali = ids.map((id: number) => (etkler || []).find((e: { id: number }) => e.id === id)).filter(Boolean) as { id: number; ad: string; tarih: string; saat: string | null; afis: string | null }[];
-        const adet = (id: number) => kalemler.find((k: { etkinlik: number }) => k.etkinlik === id)?.adet || 0;
-        const trTarih = (t: string) => t.split('-').reverse().join('.');
-        const baslik = sirali.length > 1
-          ? `${sirali.length} etkinlik bileti: ${sirali.map((e) => e.ad).join(' + ')}`
-          : `${sirali[0]?.ad || 'Etkinlik'} bileti · ${adet(sirali[0]?.id)} kişi`;
-        const aciklama = sirali.map((e) => `• ${e.ad} · ${trTarih(e.tarih)}${e.saat ? ` · ${e.saat}` : ''} · ${adet(e.id)} kişi`).join('\n');
-        const ilk = sirali[0];
-        // Paylaşım için üretilen JPG kopyası (afisler/paylas/<ad>.jpg; WhatsApp önizlemesindeki) her zaman Shopier'e uygun;
-        // yoksa afişin kendisi (jpg / png ise), o da yoksa logo
-        const m = /^(https:\/\/[^/]+\/storage\/v1\/object\/public\/afisler\/)([^/?#]+?)\.[a-z]+$/i.exec(ilk?.afis || '');
-        const kucuk = m ? `${m[1]}paylas/${m[2]}.jpg` : null;
-        const kucukVar = kucuk ? await fetch(kucuk, { method: 'HEAD' }).then((r) => r.ok, () => false) : false;
-        const { urun, sayfa } = await odemeUrunuAc({ baslik: `Forest Club Urla · ${baslik}`, aciklama, tutar: Number(istek.tutar), ref: `FC-BILET-${istek.id}`,
-          donus: `${site}/#bilet-kart-tamam`, gorsel: kucukVar ? kucuk : (ilk?.afis || null) });
-        await rpc('bilet_shopier_urun', { p_id: istek.id, p_urun: urun });
+        const sayfa = await biletKartSayfasi(istek, kalemler, '/#bilet-kart-tamam');
         return { id: istek.id, tutar: istek.tutar, yol: 'kart', sayfa };
       }
       const { data, error } = await servisIstemcisi().storage.from('dekontlar').createSignedUploadUrl(yol);
       if (error || !data) throw error || new Error('İmzalı adres alınamadı');
       return { id: istek.id, tutar: istek.tutar, yol, jeton: data.token };
     }
+    case 'hediye_ac': {
+      // Hediye bilet / hediye üyelik: ödeme etkinlik biletiyle aynı yoldan (dekont "bilet_kaydet", kart shopier-bildirim)
+      const hTur = String(v.hediye_tur) === 'uyelik' ? 'uyelik' : 'bilet';
+      const kalemler = (Array.isArray(v.kalemler) ? v.kalemler : []).slice(0, 5)
+        .map((k: Record<string, unknown>) => ({ etkinlik: Number(k?.etkinlik) || 0, adet: Number(k?.adet) || 0 }));
+      const kartla = String(v.yol) === 'kart';
+      if (kartla && !(shopierHazir() && await kartAcikMi())) throw new KullaniciHatasi('Kartla ödeme şu an kapalı; havale ile ödeyebilirsin.');
+      const rastgele = crypto.getRandomValues(new Uint8Array(8));
+      const yol = `yeni/${Date.now()}-${Array.from(rastgele, (b) => b.toString(16).padStart(2, '0')).join('')}`;
+      const istek = await rpc('hediye_istegi_ac', {
+        p_tur: hTur, p_ad: metin(v.ad, 200), p_eposta: metin(v.eposta, 200), p_tel: metin(v.tel, 60), p_kalemler: kalemler,
+        p_hediye: { alici: metin(v.alici, 200), eposta: metin(v.alici_eposta, 200), not: metin(v.not, 1000), tema: metin(v.tema, 20) },
+        p_dosya: yol, p_yol: kartla ? 'kart' : 'havale', p_kod: metin(v.kod, 40).trim() || null,
+      }) as { id: number; tutar: number };
+      if (kartla) {
+        let sayfa: string;
+        if (hTur === 'uyelik') {
+          const site = (Deno.env.get('SITE_ADRESI') || 'https://www.forestcluburla.com').replace(/\/$/, '');
+          const u = await odemeUrunuAc({ baslik: 'Forest Club Urla hediye üyelik · 30 gün', tutar: Number(istek.tutar), ref: `FC-HEDIYE-${istek.id}`,
+            donus: `${site}/hediye/#tamam`, aciklama: 'Hediye Forest Club Urla üyeliği · 30 gün. Ödemen gelince hediye davetiyesi e-postayla gider.',
+            gorsel: `${site}/_blob/shopier/uyelik.jpg` });
+          await rpc('bilet_shopier_urun', { p_id: istek.id, p_urun: u.urun });
+          sayfa = u.sayfa;
+        } else sayfa = await biletKartSayfasi(istek, kalemler, '/hediye/#tamam');
+        return { id: istek.id, tutar: istek.tutar, yol: 'kart', sayfa };
+      }
+      const { data, error } = await servisIstemcisi().storage.from('dekontlar').createSignedUploadUrl(yol);
+      if (error || !data) throw error || new Error('İmzalı adres alınamadı');
+      return { id: istek.id, tutar: istek.tutar, yol, jeton: data.token };
+    }
+    case 'hediye_kullan':
+      return rpc('hediye_kullan', {
+        p_kod: metin(v.kod, 40), p_ad: metin(v.ad, 200), p_eposta: metin(v.eposta, 200), p_tel: metin(v.tel, 60),
+        p_kosul: v.kosul === true, p_dogal: v.dogal === true, p_kvkk: v.kvkk === true, p_foto: v.foto === true,
+      });
     case 'uyelik_kart': {
       // Yeni başvuranın kartla aidatı (girişsiz, Turnstile'lı): Shopier ödeme ürünü; ödeme gelince üyelik başlar
       if (!(shopierHazir() && await kartAcikMi())) throw new KullaniciHatasi('Kartla ödeme şu an kapalı; havale / EFT ile ödeyebilirsin.', 400);
