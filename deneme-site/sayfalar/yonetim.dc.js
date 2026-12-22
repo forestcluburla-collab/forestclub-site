@@ -97,7 +97,7 @@ class Component extends DCLogic {
       elden: { acik: false, ad: '', tutar: this.AIDAT_YAZI, tarih: this.BUGUN, hata: '' },
       // İndirim kodları (bilet sepeti); önizlemede örnek kod
       kodlar: window.FC ? null : [{ kod: 'FOREST20', tur: 'yuzde', deger: 20, son_tarih: null, sinir: 50, kullanilan: 7, aktif: true, aciklama: 'Instagram' }],
-      kodForm: { kod: '', tur: 'yuzde', deger: '', son_tarih: '', sinir: '', aciklama: '' }, kodMesaj2: '',
+      kodForm: { kod: '', tur: 'yuzde', deger: '', son_tarih: '', sinir: '', aciklama: '' }, kodMesaj2: '', kodDuzenlenen: null,
       // Etkinliğe özel ürünler; önizlemede örnek ürünler
       urunler: window.FC ? window.FC.urunler || [] : [{ id: 1, ad: 'Yelpaze 1', fiyat: 1500, foto: null, aktif: true }, { id: 2, ad: 'Yelpaze 2', fiyat: 2000, foto: null, aktif: true }],
       urunForm: { ...BOS_URUN }, urunDuz: null, urunMesaj: '', etkUrun: [], urunStok: {}, urunMaliyet: {}, urunKasa: {},
@@ -501,7 +501,11 @@ class Component extends DCLogic {
     const f = this.state.kodForm;
     const alan = (a) => (e) => { const v = a === 'kod' ? e.target.value.toUpperCase().replace(/\s/g, '') : e.target.value; this.setState((s) => ({ kodForm: { ...s.kodForm, [a]: v }, kodMesaj2: '' })); };
     const tarih = (t) => (t ? t.split('-').reverse().join('.') : '');
+    const eski = this.state.kodDuzenlenen;  // düzeltilen kodun kayıtlı hâli (yeni kod eklenirken null)
+    const bosForm = { kod: '', tur: f.tur, deger: '', son_tarih: '', sinir: '', aciklama: '' };
     return {
+      kodDuzenle: !!eski, kodKaydetYazi: eski ? 'Değişikliği kaydet' : 'Kodu ekle',
+      kodVazgec: () => this.setState({ kodDuzenlenen: null, kodForm: bosForm, kodMesaj2: '' }),
       kodForm: f, kodMesaj2: this.state.kodMesaj2,
       kodAlan: { kod: alan('kod'), tur: alan('tur'), deger: alan('deger'), son_tarih: alan('son_tarih'), sinir: alan('sinir'), aciklama: alan('aciklama') },
       kodDegerEtiket: f.tur === 'yuzde' ? 'İndirim (%)' : 'İndirim (TL)',
@@ -512,6 +516,11 @@ class Component extends DCLogic {
           kod: k.kod,
           ozet: `${k.tur === 'yuzde' ? `%${Number(k.deger)}` : `${Number(k.deger).toLocaleString('tr-TR')} TL`} · ${k.kullanilan}${k.sinir ? `/${k.sinir}` : ''} kullanıldı${k.son_tarih ? ` · son gün ${tarih(k.son_tarih)}` : ''}${k.aciklama ? ` · ${k.aciklama}` : ''}`,
           durum: !k.aktif ? 'Kapalı' : bitti ? 'Bitti' : 'Geçerli',
+          duzelt: () => {
+            this.setState({ kodDuzenlenen: k.kod, kodMesaj2: `${k.kod} düzeltiliyor`, kodForm: { kod: k.kod, tur: k.tur, deger: String(Number(k.deger)).replace('.', ','),
+              son_tarih: k.son_tarih || '', sinir: k.sinir ? String(k.sinir) : '', aciklama: k.aciklama || '' } });
+            setTimeout(() => { const p = document.querySelector('.fc-kodlar'); if (p) scrollTo({ top: p.getBoundingClientRect().top + scrollY - 12, left: 0, behavior: 'smooth' }); }, 60);
+          },
           dugme: k.aktif ? 'Kapat' : 'Aç',
           degis: () => {
             const yeni = !k.aktif;
@@ -527,10 +536,12 @@ class Component extends DCLogic {
         if (!/^[A-Z0-9-]{3,30}$/.test(kod)) return this.setState({ kodMesaj2: 'Kod 3–30 karakter olmalı: harf (Türkçe karakter yok), rakam ya da tire.' });
         if (!(deger > 0) || (f.tur === 'yuzde' && deger >= 100)) return this.setState({ kodMesaj2: f.tur === 'yuzde' ? 'Yüzde 1 ile 99 arasında olmalı.' : 'İndirim tutarını yazın.' });
         const yeni = { kod, tur: f.tur, deger, son_tarih: f.son_tarih || null, sinir: f.sinir ? Math.max(1, parseInt(f.sinir, 10)) : null, aciklama: f.aciklama.trim() || null };
-        const bitir = (k) => this.setState((s) => ({ kodlar: [{ kullanilan: 0, aktif: true, ...k }, ...(s.kodlar || [])], kodForm: { kod: '', tur: f.tur, deger: '', son_tarih: '', sinir: '', aciklama: '' }, kodMesaj2: `${kod} eklendi ✓` }));
+        const bitir = (k) => this.setState((s) => ({
+          kodlar: eski ? s.kodlar.map((x) => (x.kod === eski ? { ...x, ...k } : x)) : [{ kullanilan: 0, aktif: true, ...k }, ...(s.kodlar || [])],
+          kodDuzenlenen: null, kodForm: bosForm, kodMesaj2: `${kod} ${eski ? 'güncellendi' : 'eklendi'} ✓` }));
         if (!window.FCIndirim) return bitir(yeni);
         this.setState({ kodMesaj2: 'Kaydediliyor…' });
-        window.FCIndirim.ekle(yeni).then(bitir, (h) => this.setState({ kodMesaj2: h.message }));
+        (eski ? window.FCIndirim.duzelt(eski, yeni) : window.FCIndirim.ekle(yeni)).then(bitir, (h) => this.setState({ kodMesaj2: h.message }));
       },
     };
   }

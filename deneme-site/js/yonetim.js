@@ -717,7 +717,7 @@
         return data;
       },
     };
-    // İndirim kodları (bilet sepeti): liste, ekle, aç/kapat
+    // İndirim kodları (bilet sepeti): liste, ekle, düzelt, aç/kapat
     window.FCIndirim = {
       liste: async () => {
         const { data, error } = await sb.from('indirim_kodlari').select('*').order('created_at', { ascending: false });
@@ -726,6 +726,11 @@
       },
       ekle: async (k) => {
         const { data, error } = await sb.from('indirim_kodlari').insert(k).select('*').single();
+        if (error) throw new Error(error.code === '23505' ? 'Bu kod zaten var.' : error.code === '23514' ? 'Kod 3–30 harf/rakam olmalı; yüzde 1–99 arası.' : error.message);
+        return data;
+      },
+      duzelt: async (eskiKod, k) => {
+        const { data, error } = await sb.from('indirim_kodlari').update(k).eq('kod', eskiKod).select('*').single();
         if (error) throw new Error(error.code === '23505' ? 'Bu kod zaten var.' : error.code === '23514' ? 'Kod 3–30 harf/rakam olmalı; yüzde 1–99 arası.' : error.message);
         return data;
       },
