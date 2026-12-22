@@ -887,6 +887,12 @@ class Component extends DCLogic {
         { ikon: '🤝', ad: 'Orman Dostlarımızda indirimler' },
       ],
       dahilKutu: !tekId && !uyelikSayfa && !this.state.uyeGirisli && !yakinda,
+      // Yüzen TV: yılbaşı filmi 7 Ocak 2027'ye kadar, sonra kulübün animasyonu (süsler: js/yilbasi.js)
+      ...(() => {
+        const YILBASI = BUGUN >= '2026-12-22' && BUGUN <= '2027-01-07';
+        return YILBASI ? { tvFilm: '/yilbasi/film.mp4', tvKapak: '/yilbasi/kapak.jpg' }
+          : { tvFilm: '/_blob/4e4d833ecbf362b1068dc27f6db3c2fd.mp4', tvKapak: '/_blob/4ccaae261599786f1f538343780d636f.jpg' };
+      })(),
       xmasPop: !!this.state.xmasAcik && !tekId && !uyelikSayfa && !yakinda && BUGUN <= '2026-12-10' && !this.state.sepetAcik && !this.state.cagriAcik,
       xmasKapat: () => { try { localStorage.setItem('fc_xmas_kapali', '1'); } catch (e) {} this.setState({ xmasAcik: false }); },
       xmasGit: () => { try { localStorage.setItem('fc_xmas_kapali', '1'); } catch (e) {} },
