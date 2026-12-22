@@ -349,9 +349,28 @@ label:has(> input[type="checkbox"]){min-height:44px;cursor:pointer}
                   <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap">
                     <span style="{{ profil.rozet }}">{{ profil.durum }}</span>
                     <button type="button" class="fc-btn" onClick="{{ profilElden }}" style="padding: 8px 14px; min-height: 40px; font-size: 14px">Elden ödeme</button>
+                    <button type="button" class="fc-btn fc-btn-ikincil" onClick="{{ pdAc }}" style="padding: 8px 14px; min-height: 40px; font-size: 14px">Bilgileri düzelt</button>
                     <button type="button" class="fc-btn fc-btn-ikincil" onClick="{{ profilKapat }}" style="padding: 8px 14px; min-height: 40px; font-size: 14px">Kapat</button>
                   </div>
                 </div>
+                <sc-if value="{{ pdAcik }}" hint-placeholder-val="{{ false }}">
+                  <form onSubmit="{{ pdKaydet }}" aria-label="Üye bilgilerini düzelt" style="border: 2px solid #111111; border-radius: 12px; background: #F0F0EE; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 14px">
+                      <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Ad soyad<input class="fc-input" type="text" autocomplete="off" maxlength="120" value="{{ pd.ad }}" onChange="{{ pdAlan.ad }}"></label>
+                      <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Telefon<input class="fc-input" type="tel" autocomplete="off" maxlength="40" value="{{ pd.tel }}" onChange="{{ pdAlan.tel }}"></label>
+                      <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">E-posta<input class="fc-input" type="email" autocomplete="off" maxlength="160" value="{{ pd.eposta }}" onChange="{{ pdAlan.eposta }}"></label>
+                      <sc-if value="{{ pdBitisVar }}" hint-placeholder-val="{{ true }}">
+                        <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Üyelik bitiş günü<input class="fc-input" type="date" value="{{ pd.bitis }}" onChange="{{ pdAlan.bitis }}"></label>
+                      </sc-if>
+                    </div>
+                    <p style="margin: 0; color: #3A3A3A; font-size: 14px; line-height: 1.5">{{ pdNot }}</p>
+                    <sc-if value="{{ pd.hata }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; color: #82301F; font-weight: 600">{{ pd.hata }}</p></sc-if>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap">
+                      <button type="submit" class="fc-btn">Değişikliği kaydet</button>
+                      <button type="button" class="fc-btn fc-btn-ikincil" onClick="{{ pdKapat }}">Vazgeç</button>
+                    </div>
+                  </form>
+                </sc-if>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
                   <div style="display: flex; flex-direction: column; gap: 4px"><span style="color: #5E5E5E; font-size: 13px; font-weight: 600">Başvuru</span><span>{{ profil.basvuru }}</span></div>
                   <div style="display: flex; flex-direction: column; gap: 4px"><span style="color: #5E5E5E; font-size: 13px; font-weight: 600">Üyelik bitişi</span><span>{{ profil.bitis }}</span></div>
@@ -384,7 +403,7 @@ label:has(> input[type="checkbox"]){min-height:44px;cursor:pointer}
                   <button type="button" class="fc-btn fc-btn-ikincil" onClick="{{ profilBagla }}" style="padding: 8px 14px; min-height: 40px; font-size: 14px">Bu üyelik benim (hesabıma bağla)</button>
                   <span style="color: #5E5E5E; font-size: 13px">{{ profilBaglaMesaj }}</span>
                 </div>
-                <p style="margin: 0; color: #5E5E5E; font-size: 13px">Profil bilgilerini üye kendi panelinden girer ve değiştirir.</p>
+                <p style="margin: 0; color: #5E5E5E; font-size: 13px">Doğum günü, özel günler ve ilgi alanlarını üye kendi panelinden girer.</p>
               </section>
             </sc-if>
 
@@ -1287,7 +1306,7 @@ label:has(> input[type="checkbox"]){min-height:44px;cursor:pointer}
                           <sc-for list="{{ g.satirlar }}" as="h" hint-placeholder-count="4">
                             <tr>
                               <td>{{ h.tarihYazi }}</td>
-                              <td style="font-weight: 600">{{ h.aciklama }}<sc-if value="{{ h.otomatik }}" hint-placeholder-val="{{ false }}"><span style="margin-left: 8px; color: #5E5E5E; font-size: 12px; font-weight: 600">otomatik</span></sc-if></td>
+                              <td style="font-weight: 600">{{ h.aciklama }}<sc-if value="{{ h.otomatik }}" hint-placeholder-val="{{ false }}"><span style="margin-left: 8px; color: #5E5E5E; font-size: 12px; font-weight: 600">otomatik</span></sc-if><sc-if value="{{ h.silinir }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ h.sil }}" aria-label="{{ h.silAd }}" style="margin-left: 4px; min-height: 40px; padding: 4px 10px; background: none; border: 0; color: #82301F; text-decoration: underline; cursor: pointer; font: 600 13px Figtree, sans-serif">Sil</button></sc-if></td>
                               <td style="color: #3A3A3A">{{ h.baglam }}</td>
                               <td>{{ h.kasaAd }}</td>
                               <td style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">{{ h.tutarYazi }}</td>
@@ -3635,6 +3654,26 @@ class Component extends DCLogic {
     // Fatura takibi: faturası kesilecek gelirler ay sınırı olmadan; kesildi / gerekmez işareti satırda
     const faturasiz = hareketler.filter((h) => h.tur === 'gelir' && !h.fatura);
     const faturaYaz = (id, degisiklik) => this.setState((s) => ({ hareketler: s.hareketler.map((x) => (x.id === id ? { ...x, ...degisiklik } : x)) }));
+    // Silme: elle yazılanlar, alım giderleri, elden ödeme ve dekont onayı (son ikisinde üyelik 30 günü de geri alınır).
+    // Karttan, biletten, siparişten ve düğünden gelen kayıtlar silinmez (sunucu: hareket_sil)
+    const hareketSilme = (h) => {
+      const uyelik = h.otomatik && h.tur === 'gelir' && (/^dekont:/.test(h.belge) || (/^elden:/.test(h.belge) && h.odeme === 'elden'));
+      const silinir = !h.otomatik || uyelik || (h.tur === 'gider' && !h.belge && h.kategori !== 'Düğün');
+      return {
+        silinir, silAd: `Sil: ${h.aciklama} ${TL(h.tutar)}`,
+        sil: () => {
+          if (this.hareketSiliniyor) return;
+          if (h.fatura === 'kesildi') return window.alert('Bu kaydın faturası kesilmiş. Önce Fatura sütunundaki “geri al”a basın.');
+          const ek = uyelik ? `\n\nBu bir üyelik ödemesi: üyelikten 30 gün de geri alınır.${/^dekont:/.test(h.belge) ? ' Dekont yeniden onay bekleyenlere döner.' : ''}`
+            : h.tur === 'gider' ? '\n\nEnvantere de eklendiyse oradaki adet değişmez; oradan ayrıca düzeltin.' : '';
+          if (!window.confirm(`${h.aciklama} · ${TL(h.tutar)} (${tarihYaz(h.tarih)}) silinsin mi?${ek}\n\nGeri alınamaz.`)) return;
+          const cikar = () => this.setState((s) => ({ hareketler: s.hareketler.filter((x) => x.id !== h.id) }));
+          if (!window.FCHareketSil) return cikar();
+          this.hareketSiliniyor = true;
+          window.FCHareketSil(h).then(cikar, () => {}).finally(() => { this.hareketSiliniyor = false; });
+        },
+      };
+    };
     const hareketSatirlari = (mFiltre === 'fatura' ? faturasiz : (mEtk ? etkH : ayH).filter((h) => mFiltre === 'tumu' || h.tur === mFiltre))
       .sort((a, b) => a.tarih.localeCompare(b.tarih) || a.id - b.id)
       .map((h) => ({ tur: h.tur, tutar: h.tutar,
@@ -3643,6 +3682,7 @@ class Component extends DCLogic {
         kasaAd: h.tur === 'aktarim' ? `${KASA[h.kasa]} → ${KASA[h.hedef]}` : KASA[h.kasa],
         tutarYazi: `${h.tur === 'gelir' ? '+' : h.tur === 'gider' ? '−' : ''}${TL(h.tutar)}`,
         belge: h.belge || '—',
+        ...hareketSilme(h),
         faturaGelir: h.tur === 'gelir', faturaBekliyor: h.tur === 'gelir' && !h.fatura, faturaVar: h.tur === 'gelir' && !!h.fatura,
         faturaYazi: h.fatura === 'kesildi' ? `Kesildi ✓${h.faturaNo ? ` · ${h.faturaNo}` : ''}${h.faturaTarih ? ` · ${tarihYaz(h.faturaTarih)}` : ''}` : 'Gerekmez',
         faturaRozet: h.fatura === 'kesildi' ? AKTIF : `${pill('#FFFFFF', '#5E5E5E')};border:1.5px dashed #5E5E5E`,
@@ -4266,7 +4306,40 @@ class Component extends DCLogic {
         };
         }),
       }),
-      profilKapat: () => this.setState({ profilSecili: null }),
+      profilKapat: () => this.setState({ profilSecili: null, pDuzelt: null }),
+      // Üye bilgilerini düzelt: yalnız değişen alan gönderilir (uye_duzelt)
+      ...(() => {
+        const kisi = profilUye && this.DEMO.kisiler.find((k) => k.id === profilUye.id);
+        const pd = this.state.pDuzelt;
+        const acik = !!(kisi && pd && pd.id === kisi.id);
+        const alan = (ad) => (e) => { const v = e.target.value; this.setState((s) => ({ pDuzelt: { ...s.pDuzelt, [ad]: v, hata: '' } })); };
+        const hata = (metin) => this.setState((s) => ({ pDuzelt: s.pDuzelt && { ...s.pDuzelt, hata: metin } }));
+        const bitisVar = !!(kisi && kisi.bitis && !profilUye.muaf);
+        return {
+          pdAcik: acik, pd: acik ? pd : {}, pdBitisVar: bitisVar,
+          pdAlan: { ad: alan('ad'), tel: alan('tel'), eposta: alan('eposta'), bitis: alan('bitis') },
+          pdNot: `Üyeye mail gitmez. E-postası değişirse artık yeni adresiyle girer.${bitisVar ? ' Ödeme geldiyse bitişi elle uzatmayın, ödemeyi girin.' : profilUye && !profilUye.muaf ? ' Bitiş günü ilk ödemesiyle başlar.' : ''}`,
+          pdAc: () => kisi && this.setState({ pDuzelt: { id: kisi.id, ad: kisi.ad, tel: kisi.tel || '', eposta: kisi.eposta, bitis: kisi.bitis || '', hata: '' } }),
+          pdKapat: () => this.setState({ pDuzelt: null }),
+          pdKaydet: (e) => {
+            if (e && e.preventDefault) e.preventDefault();
+            if (!acik || this.pdYaziliyor) return;
+            const yeni = { ad: pd.ad.trim().replace(/\s+/g, ' '), tel: pd.tel.trim(), eposta: pd.eposta.trim().toLowerCase(), bitis: pd.bitis };
+            if (yeni.ad.length < 3) return hata('Adını ve soyadını yazın.');
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(yeni.eposta)) return hata('Geçerli bir e-posta yazın.');
+            if (bitisVar && !yeni.bitis) return hata('Üyelik bitiş gününü seçin.');
+            const fark = {};
+            ['ad', 'tel', 'eposta', ...(bitisVar ? ['bitis'] : [])].forEach((k) => { if (yeni[k] !== (kisi[k] || '')) fark[k] = yeni[k]; });
+            if (!Object.keys(fark).length) return this.setState({ pDuzelt: null });
+            if (fark.eposta && !window.confirm(`${yeni.ad} artık ${fark.eposta} adresiyle girecek; mailler de oraya gidecek. Adres doğru mu?`)) return;
+            const bitti = () => { if (!window.FCUyeDuzelt) Object.assign(kisi, fark); this.setState({ pDuzelt: null }); };
+            if (!window.FCUyeDuzelt) return bitti();
+            this.pdYaziliyor = true;
+            hata('Kaydediliyor…');
+            window.FCUyeDuzelt(kisi.id, fark).then(bitti, (h) => hata(h.message)).finally(() => { this.pdYaziliyor = false; });
+          },
+        };
+      })(),
       profilElden: () => profilUye && this.setState((s) => ({ sekme: 'ana', anaMesaj: '', elden: { ...s.elden, acik: true, ad: `${profilUye.ad} · ${profilUye.kod}`, hata: '' } })),
       profilNotYaz: (e) => { const v = e.target.value; this.setState((s) => ({ notlar: { ...s.notlar, [s.profilSecili]: v } })); },
       profilBaglaMesaj: this.state.profilBaglaMesaj || 'Kendi üyeliğinizse basın; üst menüdeki “Üye paneli” ile şifresiz geçersiniz.',
