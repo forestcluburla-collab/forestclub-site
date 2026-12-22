@@ -23,7 +23,7 @@ export function karekodTablo(kod: string, hucre = 5): string {
     satirlar.push(`<tr>${tr}</tr>`);
   }
   const genislik = (n + 2 * kenar) * hucre;
-  const kolon = `<colgroup>${'<col width="' + hucre + '">'.repeat(n + 2 * kenar)}</colgroup>`;
+  const kolon = `<colgroup>${`<col width="${hucre}">`.repeat(n + 2 * kenar)}</colgroup>`;
   return `<table role="img" aria-label="Giriş karekodu ${kod}" width="${genislik}" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="border-collapse:collapse;table-layout:fixed;width:${genislik}px;margin:0 auto;background:#FFFFFF">${kolon}${satirlar.join('')}</table>`;
 }
 
@@ -33,7 +33,7 @@ export function karekodlariEkle(html: string, metin: string): string {
   if (!kodlar.length) return html;
   const bloklar = kodlar.map((k) => '<div style="text-align:center;margin:18px 0 6px">' + karekodTablo(k)
     + `<div style="font:700 15px Helvetica,Arial,sans-serif;letter-spacing:.06em;margin-top:6px">${k}</div></div>`).join('');
-  const not = '<p style="margin:14px 0 0;font-size:14px;color:#3A3A3A;text-align:center">Girişte karekodu okut; okunmazsa kodu söylemen yeterli. Karekodların üye panelinde “Randevularım”da da var.</p>';
+  const not = '<p style="margin:14px 0 0;font:14px/1.5 Figtree,Helvetica,Arial,sans-serif;color:#3A3A3A;text-align:center">Girişte karekodu okut; okunmazsa kodu söylemen yeterli. Karekodların üye panelinde “Randevularım”da da var.</p>';
   // Kulüp görünümlü mailde kartın içine, sade mailde sona
   if (html.includes('<!--ek-->')) return html.replace('<!--ek-->', `${bloklar}${not}`);
   return html.replace(/<\/div><\/body><\/html>$/, `${bloklar}${not}</div></body></html>`);
