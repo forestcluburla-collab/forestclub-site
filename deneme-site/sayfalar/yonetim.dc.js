@@ -1223,7 +1223,7 @@ class Component extends DCLogic {
             })
             .then((r) => this.setState((s) => ({
               etkDurum: { ...s.etkDurum, [p.key]: etiket },
-              iptalMesaj: `${ip.tur === 'iptal' ? `İptal edildi: etkinlik sitede tarihi geçene kadar “İPTAL” kurdelesi ve duyuru yazısıyla görünüyor; ${r.mail} kişiye maille gidiyor.` : `Ertelendi: sitede yeni tarihiyle (${tYaz(ip.tarih)}) “ERTELENDİ” kurdelesi ve duyuru yazısıyla görünüyor, kayıtlar taşındı; ${r.mail} kişiye maille gidiyor. Bu listede sayfa yenilenince güncellenir.`}`,
+              iptalMesaj: `${ip.tur === 'iptal' ? `İptal edildi: etkinlik siteden kalktı; ${r.mail} kişiye maille gidiyor. Bilet parası varsa iadesini siz yapın.` : `Ertelendi: sitede yeni tarihiyle (${tYaz(ip.tarih)}) “ERTELENDİ” kurdelesi ve duyuru yazısıyla görünüyor, kayıtlar taşındı; ${r.mail} kişiye maille gidiyor. Bu listede sayfa yenilenince güncellenir.`}`,
             })))
             .catch((h) => this.setState({ iptalMesaj: h.message }));
         },

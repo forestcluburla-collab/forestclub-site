@@ -9,6 +9,8 @@
   Permissions-Policy: camera=(self), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
 
+/kilavuz/*
+  X-Robots-Tag: noindex, nofollow
 /uye
   X-Robots-Tag: noindex, nofollow
 

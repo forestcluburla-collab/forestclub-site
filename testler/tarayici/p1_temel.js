@@ -161,7 +161,7 @@ function yonetimVerisi() {
       await page.getByRole('button', { name: 'İptal / ertele' }).first().click();
       await page.getByRole('button', { name: 'İptal et' }).click();
       await page.getByRole('button', { name: 'Duyur', exact: true }).click();
-      await page.getByText(/İptal edildi: etkinlik sitede tarihi geçene kadar “İPTAL” kurdelesi .* 2 kişiye maille gidiyor/).waitFor({ timeout: 5000 });
+      await page.getByText(/İptal edildi: etkinlik siteden kalktı; 2 kişiye maille gidiyor/).waitFor({ timeout: 5000 });
       const d = v.rpcler.find((x) => x[0] === 'etkinlik_durum_degistir');
       dogru(d && d[1].p_id === 10 && d[1].p_durum === 'iptal', `D5: etkinlik_durum_degistir (${JSON.stringify(d && d[1])})`);
       await page.waitForTimeout(500);

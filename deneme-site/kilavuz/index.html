@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Kullanma kılavuzu · Forest Club Urla</title>
+<link rel="icon" href="/_blob/1446f01d4f1e77e517c2b5c1ed9e8882.png">
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:#F4F1EA;color:#111;font:400 17px/1.5 Figtree,Helvetica,Arial,sans-serif}
+a{color:inherit}
+.ust{background:#F6C945;padding:20px 16px 22px}
+.ic{max-width:680px;margin:0 auto}
+.marka{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.marka img{width:58px;height:58px;object-fit:contain}
+.marka a{min-height:44px;display:inline-flex;align-items:center;font-weight:700}
+h1{font:700 50px/1 'Amatic SC',Figtree,sans-serif;margin:6px 0 4px}
+.ust p{margin:0 0 14px}
+#ara{width:100%;min-height:52px;font:600 17px Figtree,sans-serif;padding:0 16px;border:2px solid #111;border-radius:14px;background:#fff;color:#111}
+#ara::placeholder{color:#5E5E5E;font-weight:400}
+.bolumler{position:sticky;top:0;z-index:2;background:#F4F1EA;border-bottom:1.5px solid #111;overflow-x:auto;scrollbar-width:none}
+.bolumler div{display:flex;gap:6px;padding:8px 16px;width:max-content;margin:0 auto}
+.bolumler a{min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:999px;background:#fff;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+main{padding:8px 16px 60px}
+section{scroll-margin-top:70px}
+h2{font:700 38px/1.05 'Amatic SC',Figtree,sans-serif;margin:30px 0 10px}
+details{background:#fff;border:2px solid #111;border-radius:14px;margin:0 0 10px;scroll-margin-top:76px;overflow:hidden}
+summary{list-style:none;cursor:pointer;min-height:56px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;line-height:1.3}
+summary::-webkit-details-marker{display:none}
+summary span{flex:none;font-size:13px;font-weight:700;background:#C9E33A;border-radius:999px;padding:4px 10px}
+summary span.yazi{background:#ECE9E1}
+details[open] summary{background:#C9E33A}
+details[open] summary span{background:#fff}
+.govde{padding:14px 16px 16px}
+.govde ol{margin:0 0 12px;padding-left:24px}
+.govde li{margin:0 0 6px;padding-left:4px}
+.govde li::marker{font-weight:800}
+.not,.dikkat{margin:0 0 10px;padding:10px 12px;border-radius:10px;font-size:16px}
+.not{background:#F4F1EA}
+.dikkat{background:#FBE0D8}
+video{display:block;width:100%;max-width:330px;aspect-ratio:720/1564;margin:0 auto 14px;border-radius:16px;background:#F6C945}
+.paylas{min-height:44px;font:700 15px Figtree,sans-serif;background:none;border:0;padding:0;text-decoration:underline;color:#111;cursor:pointer}
+:focus-visible{outline:3px solid #0A66C2;outline-offset:2px}
+#yok{display:none;background:#fff;border:2px dashed #111;border-radius:14px;padding:16px;margin-top:20px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<script src="/kilavuz/icerik.js?v=1" defer></script>
+<script src="/kilavuz/kilavuz.js?v=1" defer></script>
+</head>
+<body>
+<header class="ust"><div class="ic">
+  <div class="marka"><img src="/_blob/1446f01d4f1e77e517c2b5c1ed9e8882.png" alt="Forest Club Urla"><a href="/yonetim/">Panele git</a></div>
+  <h1>Kullanma kılavuzu</h1>
+  <p>Ne yapmak istediğini yaz ya da listeden seç. Çoğunun kısa bir videosu var.</p>
+  <input id="ara" type="search" placeholder="Örn. iptal, dekont, şifre" aria-label="Kılavuzda ara" autocomplete="off">
+</div></header>
+<nav class="bolumler" aria-label="Bölümler"><div id="bolumler"></div></nav>
+<main class="ic"><div id="liste"></div><p id="yok" role="status">Bulamadım. Başka bir kelimeyle dene ya da “Takıldım, ne yapayım?” bölümüne bak.</p></main>
+</body>
+</html>
