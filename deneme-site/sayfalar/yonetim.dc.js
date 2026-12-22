@@ -192,13 +192,13 @@ class Component extends DCLogic {
       const tasi = (m) => { if (!m || !(key in m) || yeniKey === key) return m; const { [key]: v, ...kalan } = m; return { ...kalan, [yeniKey]: v }; };
       const yeni = { ...eski, tarih, ad, saat: f.saat.trim(), tur: f.tur, kim: f.kim.trim(), metin: f.metin.trim(), link: f.link.trim(), kontenjan, min, afis: f.afis || '',
         satis: fiyat > 0 ? { fiyat, uye: f.uye, satilan: eski.satis ? eski.satis.satilan : 0 } : null };
-      const bitir = () => this.setState((s) => ({
+      const bitir = () => { this.setState((s) => ({
         etkinlikler: s.etkinlikler.map((x) => (`${x.tarih}|${x.ad}` === key ? yeni : x)),
         kayitlar: tasi(s.kayitlar[key] ? { ...s.kayitlar, [key]: { ...s.kayitlar[key], kontenjan } } : s.kayitlar),
         etkDurum: tasi(s.etkDurum),
         form: { ...this.BOS }, formAcik: false, formHata: '', duzKey: null, eklendiMesaj: tarih !== eski.tarih ? `“${ad}” tarihi ${tarih.split('-').reverse().join('.')} oldu ✓`
           : ad !== eski.ad ? `“${eski.ad}” adı “${ad}” oldu ✓` : `“${ad}” güncellendi.`,
-      }));
+      })); this.kartaDon(yeniKey); if (window.FC_ORTAK) window.FC_ORTAK.bildir(`“${ad}” kaydedildi ✓`); };
       if (!window.FCEtkinlikGuncelle || !eski.id) return bitir();
       this.setState({ formHata: 'Kaydediliyor…' });
       // Etkinliğin ürünleri yalnız seçim değiştiyse yazılır
@@ -279,7 +279,7 @@ class Component extends DCLogic {
         const gelen = k ? k.kayitli.length + (x.satis ? x.satis.satilan : 0) + (k.tanisma || 0) : 0;
         return gelen < x.min;
       });
-      // Panel sayfanın altında (etkinlik listesinden sonra) açılır: ekrana kaydırılır, yoksa düğme çalışmıyor gibi görünür
+      // Panel etkinliğin kartının hemen altında açılır; oraya kaydırılır
       const panel = (key, tur) => {
         this.setState({ sekme: 'etkinlikler', etkPanel: { key, mod: 'iptal' }, iptal: { tur, tarih: '', neden: 'Yeterli katılım yok', mesaj: '' }, iptalMesaj: '' });
         this.paneleKay();
@@ -667,9 +667,16 @@ class Component extends DCLogic {
     window.FCAyarKaydet(anahtar, yeni).then(() => window.FC_ORTAK.bildir(`${etiket} ${yeni ? 'açık' : 'kapalı'} ✓`),
       (h) => { this.setState({ [alan]: !yeni }); window.FC_ORTAK.bildir(h.message, true); });
   }
-  // Etkinlik paneli (katılımcılar / iptal) listenin altında açılır: ekrana kaydırılır (uzun listede görünmüyordu)
+  // Etkinlik paneli (katılımcılar / iptal) dokunulan etkinliğin kartının hemen altında açılır (22.12.2026; eskiden listenin sonundaydı)
   paneleKay() {
     setTimeout(() => { const p = document.getElementById('etk-panel'); if (p) scrollTo({ top: p.getBoundingClientRect().top + scrollY - 12, left: 0, behavior: 'smooth' }); }, 60);
+  }
+  // Panel kapanınca ya da düzenleme bitince aynı etkinliğin kartına dönülür (sayfanın başında ya da sonunda kalınmasın)
+  kartaDon(key) {
+    setTimeout(() => {
+      const k = [...document.querySelectorAll('.fc-etk-sira')].find((x) => x.dataset.etk === key);
+      if (k) scrollTo({ top: k.getBoundingClientRect().top + scrollY - 12, left: 0, behavior: 'smooth' });
+    }, 60);
   }
   // Üye profili: açılır ve ekrana kaydırılır (telefonda profil tablonun üstünde kalıyordu)
   profilAc(id) {
@@ -1111,7 +1118,7 @@ class Component extends DCLogic {
       };
       return {
         epAcik: true, epYoklama: p.mod === 'yoklama', epIptal: p.mod === 'iptal',
-        epKapat: () => { this.kameraKapat(); this.setState({ etkPanel: null }); },
+        epKapat: () => { this.kameraKapat(); this.setState({ etkPanel: null }); this.kartaDon(p.key); },
         ep: {
           baslik: `${ad} · ${tYaz(t)}${p.mod === 'iptal' ? ' · iptal / ertele' : ''}`,
           sayilar: [
@@ -1767,7 +1774,7 @@ class Component extends DCLogic {
       }),
       basvurularaGit: () => this.setState((st) => ({ sekme: 'basvurular', bvrAcik: { ...(st.bvrAcik || {}), dekont: true, bilet: true } })),
       formAc: () => this.setState({ formAcik: true, eklendiMesaj: '', duzKey: null, form: { ...this.BOS }, afisDurum: '' }),
-      formKapat: () => this.setState({ formAcik: false, form: { ...this.BOS }, formHata: '', duzKey: null, afisDurum: '' }),
+      formKapat: () => { const key = this.state.duzKey; this.setState({ formAcik: false, form: { ...this.BOS }, formHata: '', duzKey: null, afisDurum: '' }); if (key) this.kartaDon(key); },
       formBaslik: this.state.duzKey ? 'Etkinliği düzenle' : 'Yeni etkinlik', duzenlemede: !!this.state.duzKey,
       afisVar: !!this.state.form.afis, afisDurum: this.state.afisDurum || '',
       afisSec: (ev) => {
@@ -1830,6 +1837,7 @@ class Component extends DCLogic {
               return { kayitlar: { ...s.kayitlar, [key]: { ...kk, kontenjan: yeni, kayitli: [...kk.kayitli, ...kk.bekleme.slice(0, bos)], bekleme: kk.bekleme.slice(bos) } } };
             });
           },
+          anahtar: key, panelAcik: !!this.state.etkPanel && this.state.etkPanel.key === key,
           yoklamaAc: () => { this.setState({ etkPanel: { key, mod: 'yoklama' }, kod: '', kodMesaj: '' }); this.paneleKay(); },
           iptalAc: () => { this.setState({ etkPanel: { key, mod: 'iptal' }, iptal: { tur: 'ertele', tarih: '', neden: 'Yağmur / hava durumu', mesaj: '' }, iptalMesaj: '' }); this.paneleKay(); },
           duyuruDuzenle: () => this.setState({ sekme: 'eposta', sSecili: 'duyuru', sMesaj: '' }),

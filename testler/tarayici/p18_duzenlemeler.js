@@ -42,6 +42,18 @@ const sekme = (page, ad) => page.locator('button').filter({ hasText: new RegExp(
     await panel.waitFor({ timeout: 3000 });
     await y.page.waitForTimeout(500);
     dogru((await panel.innerText()).includes('Bilet alanlar') && (await panel.innerText()).includes('Deniz Yılmaz') && await panel.evaluate((e) => e.getBoundingClientRect().top < innerHeight), 'katılımcılar: bilet alanlar listede, panel ekranda');
+    const yer = (sec) => y.page.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { ust: Math.round(r.top), alt: Math.round(r.bottom) }; }, sec);
+    const sira = y.page.locator('.fc-etk-sira').filter({ has: y.page.locator('h3', { hasText: 'Altın Tohum' }) });
+    const kartta = async () => { await y.page.waitForTimeout(900); return sira.evaluate((e) => { const r = e.getBoundingClientRect(); return r.top > -40 && r.top < innerHeight - 100; }); };
+    dogru(await sira.locator('#etk-panel').count() === 1 && await y.page.evaluate(() => { const p = document.getElementById('etk-panel'); return p.getBoundingClientRect().top - p.previousElementSibling.getBoundingClientRect().bottom < 30; }), `katılımcılar: panel aynı etkinliğin kartının hemen altında (${JSON.stringify(await yer('#etk-panel'))})`);
+    await panel.getByRole('button', { name: 'Kapat', exact: true }).click();
+    dogru(await kartta() && await panel.count() === 0, 'katılımcılar: Kapat → etkinliğin kartında kalınır');
+    await kart.getByRole('button', { name: 'Düzenle', exact: true }).click(); await y.page.waitForTimeout(900);
+    await y.page.getByRole('button', { name: 'Vazgeç' }).first().click();
+    dogru(await kartta(), 'düzenle: Vazgeç → etkinliğin kartına dönülür');
+    await kart.getByRole('button', { name: 'Düzenle', exact: true }).click(); await y.page.waitForTimeout(900);
+    await y.page.getByRole('button', { name: 'Etkinliği kaydet' }).click();
+    dogru(await kartta(), 'düzenle: kaydedince etkinliğin kartına dönülür');
 
     await sekme(y.page, 'Muhasebe');
     await y.page.getByRole('button', { name: 'Etkinlik seç…' }).first().click();
