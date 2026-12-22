@@ -280,7 +280,7 @@ async function isle(tur: string, v: Record<string, unknown>, baglam: { ip: strin
       const yol = `yeni/${Date.now()}-${Array.from(rastgele, (b) => b.toString(16).padStart(2, '0')).join('')}`;
       const istek = await rpc('hediye_istegi_ac', {
         p_tur: hTur, p_ad: metin(v.ad, 200), p_eposta: metin(v.eposta, 200), p_tel: metin(v.tel, 60), p_kalemler: kalemler,
-        p_hediye: { alici: metin(v.alici, 200), eposta: metin(v.alici_eposta, 200), not: metin(v.not, 1000) },
+        p_hediye: { alici: metin(v.alici, 200), eposta: metin(v.alici_eposta, 200), not: metin(v.not, 1000), tema: metin(v.tema, 20) },
         p_dosya: yol, p_yol: kartla ? 'kart' : 'havale', p_kod: metin(v.kod, 40).trim() || null,
       }) as { id: number; tutar: number };
       if (kartla) {

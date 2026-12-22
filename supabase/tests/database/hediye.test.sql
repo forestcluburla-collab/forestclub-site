@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(29);
+select plan(30);
 insert into auth.users (id, email) values ('00000000-0000-4000-8000-0000000000e1', 'hed-yon@test.invalid'), ('00000000-0000-4000-8000-0000000000e2', 'hed-uye@test.invalid');
 insert into yoneticiler (user_id, ad) values ('00000000-0000-4000-8000-0000000000e1', 'Hediye Yönetici');
 insert into uyeler (kod, ad, eposta, tel, user_id, baslangic, bitis, durum) values
@@ -19,12 +19,13 @@ select throws_ok($$ select hediye_istegi_ac('bilet', 'Ali Veren', 'ali@test.inva
 
 -- Bilet: e-postalı, kart
 create temp table t_1 as select hediye_istegi_ac('bilet', 'Ali Veren', 'ali@test.invalid', '05320000000', (select k from t_k),
-  '{"alici": "Hediye Üye", "eposta": "HED-UYE@test.invalid", "not": "İyi ki doğdun.Çiçek gibi bir yaş olsun"}', 'yeni/1730000000000-hed00001', 'kart') as r;
+  '{"alici": "Hediye Üye", "eposta": "HED-UYE@test.invalid", "not": "İyi ki doğdun.Çiçek gibi bir yaş olsun", "tema": "dogumgunu"}', 'yeni/1730000000000-hed00001', 'kart') as r;
 select is((select (r ->> 'tutar')::numeric from t_1), 1000::numeric, 'tam fiyat');
 select is(bilet_kart_odendi((select (r ->> 'id')::bigint from t_1), 'SIP-HED-1', 1000) ->> 'durum', 'onaylandi', 'kart ödemesiyle kesinleşir');
 select is((select ad from biletler where istek_id = (select (r ->> 'id')::bigint from t_1)), 'Hediye Üye', 'bilet alacak kişinin adına');
 select is((select count(*) from eposta_kuyrugu where sablon = 'hediye_bilet' and alici = 'hed-uye@test.invalid')::int, 1, 'davetiye alacak kişiye');
 select ok((select veri ->> 'mesaj' from eposta_kuyrugu where sablon = 'hediye_bilet' and alici = 'hed-uye@test.invalid') like '%İyi ki doğdun%', 'not davetiyede');
+select is((select veri ->> 'baslik' from eposta_kuyrugu where sablon = 'hediye_bilet' and alici = 'hed-uye@test.invalid'), 'DOĞUM GÜNÜN KUTLU OLSUN', 'şablon başlığı davetiyede');
 select ok((select veri::text from eposta_kuyrugu where sablon = 'hediye_gonderildi' and alici = 'ali@test.invalid') not like '%FC-B-%', 'alana bilgi gider, karekod gitmez');
 select is((select count(*) from eposta_kuyrugu where sablon = 'bilet' and alici = 'ali@test.invalid')::int, 0, 'olağan bilet maili gitmez');
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-4000-8000-0000000000e2', 'role', 'authenticated')::text, true);

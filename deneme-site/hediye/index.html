@@ -43,6 +43,16 @@ p{margin:0}
 .hata{background:#F3DCD5;color:#82301F;border-radius:10px;padding:10px 12px;font-size:14px}
 .kutu{background:#F0F0EE;border-radius:12px;padding:12px 14px;overflow-wrap:anywhere}
 .not{color:#5E5E5E;font-size:14px}
+.temalar{display:flex;flex-wrap:wrap;gap:8px}
+.temalar label{border:1.5px solid #111;border-radius:999px;padding:9px 14px;font-weight:600;font-size:14px;cursor:pointer}
+.temalar input{position:absolute;opacity:0}
+.temalar label:has(input:checked){background:#C9E33A}
+.temalar label:has(input:focus-visible){outline:3px solid #111;outline-offset:2px}
+.davetiye{border:2px solid #111;border-radius:12px;padding:14px 18px 18px;background:#fff;display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere}
+.kurdele{display:flex;align-items:center;gap:6px;font-size:32px;line-height:1}
+.kurdele::before,.kurdele::after{content:"";flex:1;height:11px;background:#D3202A}
+.davetiye strong.b{font-size:19px;font-weight:800;letter-spacing:.02em}
+.davetiye .m{background:#F4F1EA;border-radius:10px;padding:10px 14px;font-weight:700}
 </style>
 </head>
 <body>

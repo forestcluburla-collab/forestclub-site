@@ -6,7 +6,7 @@
 alter table public.bilet_istekleri
   add column if not exists tur text not null default 'bilet' check (tur in ('bilet', 'uyelik')),
   add column if not exists hediye jsonb;
-comment on column public.bilet_istekleri.hediye is 'Hediye ise {alici, eposta (yoksa davetiye alana gider), not}';
+comment on column public.bilet_istekleri.hediye is 'Hediye ise {alici, eposta (yoksa davetiye alana gider), not, tema}';
 
 create table if not exists public.uyelik_hediyeleri (
   kod text primary key,                            -- FC-H-XXXXXXXXXXXX
@@ -25,9 +25,18 @@ drop policy if exists yonetici_oku on public.uyelik_hediyeleri;
 create policy yonetici_oku on public.uyelik_hediyeleri for select to authenticated using (public.yonetici_mi());
 
 create or replace function public.hediye_mesaji(h jsonb) returns text language sql immutable as $$
-  select case when nullif(h ->> 'not', '') is null then 'Ormanda güzel bir gün seni bekliyor.' else '**“' || (h ->> 'not') || '”**' end
+  -- Emojiyle başlayan satır mailde krem renkli kutu olur (sablon.ts)
+  select case h ->> 'tema' when 'dogumgunu' then '🌸 ' when 'yeniyil' then '✨ ' when 'tesekkur' then '💛 ' else '🌿 ' end
+    || case when nullif(h ->> 'not', '') is null then 'Ormanda güzel bir gün seni bekliyor.' else '**“' || (h ->> 'not') || '”**' end
 $$;
 revoke execute on function public.hediye_mesaji(jsonb) from public, anon, authenticated;
+
+-- Davetiye başlığı (şablon; js/hediye.js'teki TEMA ile aynı)
+create or replace function public.hediye_basligi(h jsonb) returns text language sql immutable as $$
+  select case h ->> 'tema' when 'dogumgunu' then 'DOĞUM GÜNÜN KUTLU OLSUN' when 'yeniyil' then 'MUTLU YILLAR' when 'tesekkur' then 'TEŞEKKÜR EDERİM'
+              else 'SANA BİR HEDİYE VAR' end
+$$;
+revoke execute on function public.hediye_basligi(jsonb) from public, anon, authenticated;
 
 -- Hediye isteği (form-gonder, service_role). Üye indirimi uygulanmaz: bilet başkası için, tam fiyat.
 create or replace function public.hediye_istegi_ac(p_tur text, p_ad text, p_eposta text, p_tel text, p_kalemler jsonb, p_hediye jsonb,
@@ -53,7 +62,8 @@ begin
     raise exception 'Notta bağlantı ya da e-posta olamaz.';
   end if;
   if a_ep = ep then a_ep := null; end if;  -- kendi adresini yazdıysa davetiye zaten ona gider
-  h := jsonb_strip_nulls(jsonb_build_object('alici', a_ad, 'eposta', a_ep, 'not', nullif(a_not, '')));
+  h := jsonb_strip_nulls(jsonb_build_object('alici', a_ad, 'eposta', a_ep, 'not', nullif(a_not, ''),
+    'tema', case when p_hediye ->> 'tema' in ('dogumgunu', 'yeniyil', 'tesekkur') then p_hediye ->> 'tema' else 'ozel' end));
   if p_tur = 'bilet' then
     r := bilet_istegi_ac_yol(p_ad, p_eposta, p_tel, p_kalemler, null, p_dosya, p_yol, p_kod);
     update bilet_istekleri set hediye = h where id = (r ->> 'id')::bigint;
@@ -146,7 +156,7 @@ begin
       values (istanbul_bugun(), 'gelir', i.tutar, kasa_, 'Aidat', 'Hediye üyelik · ' || i.ad, 'hediye:' || i.id, true, odeme_);
     update bilet_istekleri set durum = 'onaylandi', sonuc = 'Hediye kodu ' || h_kod, karar_at = now(), karar_veren = p_veren where id = i.id;
     perform eposta_ekle('hediye_uyelik', coalesce(h ->> 'eposta', i.eposta), jsonb_build_object('ad', h ->> 'alici', 'gonderen', i.ad,
-      'mesaj', hediye_mesaji(h), 'kod', h_kod, 'sonTarih', to_char(istanbul_bugun() + 365, 'DD.MM.YYYY'),
+      'baslik', hediye_basligi(h), 'mesaj', hediye_mesaji(h), 'kod', h_kod, 'sonTarih', to_char(istanbul_bugun() + 365, 'DD.MM.YYYY'),
       'hediyeLinki', 'https://www.forestcluburla.com/hediye/?kod=' || h_kod), 'hediye:' || i.id);
     if h ->> 'eposta' is not null then
       perform eposta_ekle('hediye_gonderildi', i.eposta, jsonb_build_object('ad', i.ad, 'alici', h ->> 'alici', 'aliciEposta', h ->> 'eposta',
@@ -179,7 +189,7 @@ begin
     perform eposta_ekle('bilet', i.eposta, jsonb_build_object('ad', i.ad, 'biletler', array_to_string(satirlar, E'\n\n')), 'bilet:' || i.id, i.uye_id);
   else
     perform eposta_ekle('hediye_bilet', coalesce(h ->> 'eposta', i.eposta), jsonb_build_object('ad', h ->> 'alici', 'gonderen', i.ad,
-      'mesaj', hediye_mesaji(h), 'biletler', array_to_string(satirlar, E'\n\n')), 'hediye:' || i.id);
+      'baslik', hediye_basligi(h), 'mesaj', hediye_mesaji(h), 'biletler', array_to_string(satirlar, E'\n\n')), 'hediye:' || i.id);
     if h ->> 'eposta' is not null then
       perform eposta_ekle('hediye_gonderildi', i.eposta, jsonb_build_object('ad', i.ad, 'alici', h ->> 'alici', 'aliciEposta', h ->> 'eposta',
         'hediye', regexp_replace(array_to_string(satirlar, E'\n'), E'\nFC-B-[A-Z0-9]+', '', 'g')), 'hediye_gonderildi:' || i.id);
@@ -288,7 +298,7 @@ revoke execute on function public.bilet_anonimlestir() from public, anon, authen
 
 insert into public.eposta_sablonlari (id, ad, ne_zaman, acik, gun, konu, metin, alanlar) values
 ('hediye_bilet', 'Hediye davetiyesi: bilet', 'Hediye bilet ödenince alacak kişiye gider (e-postası yazılmadıysa alana). Karekod kendiliğinden eklenir.', true, null,
- '{gonderen} sana bir hediye gönderdi 🎁', 'SANA BİR HEDİYE VAR
+ '{gonderen} sana bir hediye gönderdi 🎁', '{baslik}
 
 Merhaba {ad},
 
@@ -304,9 +314,9 @@ See you under the trees.
 
 Sevgiler,
 Forest Club Urla
-Gatherings in Nature. 🌲', array['ad', 'gonderen', 'mesaj', 'biletler']::text[]),
+Gatherings in Nature. 🌲', array['ad', 'baslik', 'gonderen', 'mesaj', 'biletler']::text[]),
 ('hediye_uyelik', 'Hediye davetiyesi: üyelik', 'Hediye üyelik ödenince alacak kişiye gider (e-postası yazılmadıysa alana).', true, null,
- '{gonderen} sana bir hediye gönderdi 🎁', 'SANA BİR HEDİYE VAR
+ '{gonderen} sana bir hediye gönderdi 🎁', '{baslik}
 
 Merhaba {ad},
 
@@ -325,7 +335,7 @@ See you under the trees.
 
 Sevgiler,
 Forest Club Urla
-Gatherings in Nature. 🌲', array['ad', 'gonderen', 'mesaj', 'kod', 'sonTarih', 'hediyeLinki']::text[]),
+Gatherings in Nature. 🌲', array['ad', 'baslik', 'gonderen', 'mesaj', 'kod', 'sonTarih', 'hediyeLinki']::text[]),
 ('hediye_gonderildi', 'Hediyen gönderildi', 'Hediye davetiyesi alacak kişiye gidince alana bilgi olarak gider.', true, null,
  'Hediyen yola çıktı 🎁', 'Merhaba {ad},
 

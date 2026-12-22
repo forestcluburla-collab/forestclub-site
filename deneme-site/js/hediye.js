@@ -19,6 +19,14 @@
     try { await is(); } catch (h) { if (dugme.isConnected) hataYaz(h.message); } finally { dugme.disabled = false; dugme.textContent = yazi; }
   }
 
+  // Davetiye şablonları: [ad, emoji, başlık, hazır not]; başlık ve emoji sunucudaki hediye_basligi / hediye_mesaji ile aynı
+  const TEMA = {
+    dogumgunu: ['Doğum günü', '🌸', 'DOĞUM GÜNÜN KUTLU OLSUN', 'İyi ki doğdun! Çiçek gibi bir yaş olsun.'],
+    yeniyil: ['Yeni yıl', '✨', 'MUTLU YILLAR', 'Yeni yılın orman kadar huzurlu, dostlarla dolu geçsin.'],
+    tesekkur: ['Teşekkür', '💛', 'TEŞEKKÜR EDERİM', 'Her şey için teşekkür ederim. Ormanda güzel bir günü hak ettin.'],
+    ozel: ['İçimden geldi', '🌿', 'SANA BİR HEDİYE VAR', 'Sebebi yok, içimden geldi. Ormanda görüşürüz!'],
+  };
+
   // ---------- Hediye üyelik kodunu kullan ----------
   if (ara.has('kod')) {
     kok.innerHTML = `<h1>Hediyeni aç 🎁</h1><p>30 günlük Forest Club Urla üyeliğin hazır. Bilgilerini yaz, ödeme yapmadan başlasın.</p>
@@ -84,7 +92,10 @@
       <h2>Kime?</h2>
       ${alan('alici', 'Hediye edeceğin kişinin adı *', 'maxlength="80" autocomplete="off"')}
       ${alan('alici_eposta', 'Onun e-postası (isteğe bağlı)', 'type="email" autocomplete="off"', 'Yazarsan davetiye doğrudan ona gider. Boş bırakırsan sana gelir, istediğin gün sen iletirsin.')}
-      <label class="alan">Notun (isteğe bağlı)<textarea name="not" maxlength="300" placeholder="Doğum günün kutlu olsun, çiçek gibi bir yaş olsun"></textarea></label>
+      <fieldset style="border:0;margin:0;padding:0;min-width:0"><legend style="font-weight:600;font-size:14px;padding:0 0 8px">Davetiye şablonu</legend><div class="temalar">
+        ${Object.entries(TEMA).map(([k, t], i) => `<label><input type="radio" name="tema" value="${k}" ${i ? '' : 'checked'}>${t[1]} ${t[0]}</label>`).join('')}</div></fieldset>
+      <label class="alan">Notun<small>Hazır notu kullan ya da kendi notunu yaz.</small><textarea name="not" maxlength="300">${TEMA.dogumgunu[3]}</textarea></label>
+      <div class="davetiye" aria-label="Davetiye önizlemesi"><div class="kurdele" aria-hidden="true">🎀</div><strong class="b"></strong><span class="s"></span><div class="m"></div><span class="not h"></span></div>
       <h2>Senin bilgilerin</h2>
       ${alan('ad', 'Ad Soyad *', 'autocomplete="name"')}
       ${alan('eposta', 'E-posta *', `type="email" autocomplete="email" value="${kac(oturum && oturum.user ? oturum.user.email : '')}"`)}
@@ -100,17 +111,29 @@
     </form>`;
   const f = $('form');
   const secim = () => etkler.find((e) => e.id === Number(f.etkinlik.value));
+  const onizle = () => {
+    const t = TEMA[f.tema.value];
+    const bilet = f.tur.value === 'bilet';
+    $('.davetiye .b').textContent = t[2];
+    $('.davetiye .s').textContent = `Merhaba ${f.alici.value.trim() || '…'}, ${f.ad.value.trim() || '…'} sana ${bilet ? 'Forest Club Urla\'da bir etkinlik' : '30 günlük Forest Club Urla üyeliği'} hediye etti.`;
+    $('.davetiye .m').textContent = `${t[1]} ${f.not.value.trim() ? `“${f.not.value.trim()}”` : 'Ormanda güzel bir gün seni bekliyor.'}`;
+    $('.davetiye .h').textContent = bilet ? `${secim().ad} · ${trTarih(secim().tarih)} · giriş karekodu` : '“Hediyeni aç” düğmesi ve hediye kodu';
+  };
   const ciz = (e) => {
     const bilet = f.tur.value === 'bilet';
     $('.bilet').style.display = bilet ? 'grid' : 'none';
     if (bilet && (!e || e.target.name === 'etkinlik' || !f.adet.options.length)) {
       f.adet.innerHTML = Array.from({ length: Math.min(10, secim().kalan) }, (_, i) => `<option>${i + 1}</option>`).join('');
     }
+    // Şablon değişince hazır not da değişir; üye kendi notunu yazdıysa ona dokunulmaz
+    if (e && e.target.name === 'tema' && (!f.not.value.trim() || Object.values(TEMA).some((t) => t[3] === f.not.value))) f.not.value = TEMA[f.tema.value][3];
+    onizle();
     $('.tutar').textContent = TL(bilet ? secim().bilet_fiyati * Number(f.adet.value) : aidat);
     $('.dugme').textContent = f.yol.value === 'kart' ? 'Kartla öde' : 'Devam et · havale / EFT';
   };
   ciz();
   f.addEventListener('change', ciz);
+  f.addEventListener('input', onizle);
 
   const davetiyeYazi = (v) => (v.alici_eposta ? `Davetiye <strong>${kac(v.alici_eposta)}</strong> adresine gider.` : `Davetiye <strong>${kac(v.eposta)}</strong> adresine gelir; hediyeni istediğin zaman iletebilirsin.`);
   const tamam = (v) => bitti('Hediyen hazır! 🎁', `Ödemen alındı. ${davetiyeYazi(v)} Birkaç dakika sürebilir; gelmezse spam klasörüne de bakılsın.`);
@@ -154,7 +177,7 @@
     gonder($('.dugme'), async () => {
       try {
         const h = await window.FCSHediyeAc({ hediye_tur: v.tur, kalemler: v.tur === 'bilet' ? [{ etkinlik: Number(v.etkinlik), adet: Number(v.adet) }] : [],
-          alici: v.alici, alici_eposta: v.alici_eposta, not: v.not, ad: v.ad, eposta: v.eposta, tel: v.tel, yol: v.yol, kvkk: true });
+          alici: v.alici, alici_eposta: v.alici_eposta, not: v.not, tema: v.tema, ad: v.ad, eposta: v.eposta, tel: v.tel, yol: v.yol, kvkk: true });
         if (v.yol !== 'kart') return dekontAdimi(h, v);
         kartBekle(h, v);
         window.FCShopierGit(pencere, h.sayfa);

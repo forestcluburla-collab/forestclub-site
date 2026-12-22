@@ -49,9 +49,16 @@ const etk = (id, ek) => ({ id, tarih: gun(6), saat: '10.00', tur: 'yoga', ad: `Y
       await p.locator('select[name=adet]').selectOption('2');
       dogru(/2\.000 TL/.test(await p.locator('.tutar').innerText()), `${ad}: toplam 2 × 1.000`);
       if (S) await p.screenshot({ path: `${S}/hediye_${ad}_1.png`, fullPage: true });
+      if (S) { await p.locator('[name=alici]').fill('Pelin'); await p.locator('[name=ad]').fill('Artemisia'); await p.locator('.davetiye').screenshot({ path: `${S}/onizleme_${ad}.png` }); await p.locator('[name=alici]').fill(''); await p.locator('[name=ad]').fill(''); }
       dogru(await tasma(), `${ad}: yana taşma yok`);
       await p.getByRole('button', { name: 'Kartla öde' }).click();
       dogru(/kişinin adını yaz/.test(await p.locator('.hata').innerText()) && !giden.length, `${ad}: eksik bilgi gönderilmez`);
+      // Şablon: hazır not değişir, üyenin yazdığı not korunur, önizleme canlı
+      await p.locator('.temalar label', { hasText: 'Yeni yıl' }).click();
+      dogru(/Yeni yılın/.test(await p.locator('[name=not]').inputValue()) && /MUTLU YILLAR/.test(await p.locator('.davetiye').innerText()), `${ad}: şablon hazır notu ve başlığı getirdi`);
+      await p.locator('[name=not]').fill('Kendi notum');
+      await p.locator('.temalar label', { hasText: 'Teşekkür' }).click();
+      dogru(await p.locator('[name=not]').inputValue() === 'Kendi notum' && /TEŞEKKÜR EDERİM[\s\S]*“Kendi notum”/.test(await p.locator('.davetiye').innerText()), `${ad}: kendi notu korundu, önizleme canlı`);
       const doldur = async () => {
         await p.locator('[name=alici]').fill('Pelin'); await p.locator('[name=not]').fill('İyi ki doğdun <b>Pelin</b>');
         await p.locator('[name=ad]').fill('Ali Veren'); await p.locator('[name=eposta]').fill('ali@posta.test'); await p.locator('[name=tel]').fill('0532 000 00 00');
@@ -63,7 +70,7 @@ const etk = (id, ek) => ({ id, tarih: gun(6), saat: '10.00', tur: 'yoga', ad: `Y
       await p.getByRole('button', { name: 'Kartla öde' }).click();
       await (await soz).waitForURL('https://shopier.test/odeme/1', { timeout: 8000 });
       const g = giden[0].veri;
-      dogru(giden[0].tur === 'hediye_ac' && g.hediye_tur === 'bilet' && g.kalemler[0].etkinlik === 7 && g.kalemler[0].adet === 2 && g.alici === 'Pelin' && g.alici_eposta === 'pelin@posta.test' && g.kvkk === true, `${ad}: hediye bilgisi sunucuya gitti`);
+      dogru(giden[0].tur === 'hediye_ac' && g.hediye_tur === 'bilet' && g.kalemler[0].etkinlik === 7 && g.kalemler[0].adet === 2 && g.alici === 'Pelin' && g.tema === 'tesekkur' && g.not.includes('İyi ki') && g.alici_eposta === 'pelin@posta.test' && g.kvkk === true, `${ad}: hediye bilgisi sunucuya gitti`);
       await p.getByRole('heading', { name: /Hediyen hazır/ }).waitFor({ timeout: 15000 });
       dogru(/pelin@posta\.test/.test(await p.locator('#kok').innerText()), `${ad}: ödeme gelince davetiyenin kime gittiği yazıyor`);
 
