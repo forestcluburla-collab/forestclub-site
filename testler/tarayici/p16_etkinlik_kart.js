@@ -9,6 +9,7 @@ let kalan = 0;
 const dogru = (k, ad) => { console.log(`${k ? 'GEÇTİ' : 'KALDI'}  ${ad}`); if (!k) kalan++; };
 const QG = require('fs').readFileSync(require.resolve('qrcode-generator/qrcode.js'));
 const AFIS = 'https://gflabqnazkstsyafzdmn.supabase.co/storage/v1/object/public/afisler/test.png';
+const GOSTERILEN = '/afis/test.png';  // sayfada Cloudflare'deki kopya (js/dc.js afisAdresi)
 const UZUN = 'Ağaçların altında uzun bir kahvaltı buluşması. '.repeat(12).trim();
 const etk = { id: 7, tarih: gun(6), saat: '10.00', tur: 'bulusma', ad: 'Breakfast Club', kim: 'Pelin', kontenjan: 30, bilet_fiyati: 600,
   uyelere: 'yuzde50', satilan_bilet: 0, durum: 'yayinda', aciklama: UZUN, link: null, afis: AFIS };
@@ -28,7 +29,7 @@ const etk = { id: 7, tarih: gun(6), saat: '10.00', tur: 'bulusma', ad: 'Breakfas
     const metin = kart.locator('.fs-ozet');
     dogru(await metin.count() === 1 && (await metin.evaluate((e) => e.scrollHeight > e.clientHeight + 4)), 'site: kart önce kısa özet (açıklama kısaltılmış)');
     const kAfis = kart.locator('.fs-kart-afis img');
-    dogru(await kAfis.count() === 1 && await kAfis.isVisible() && (await kAfis.getAttribute('src')) === AFIS, 'site: afiş kartta görünüyor (yönetimdeki gibi)');
+    dogru(await kAfis.count() === 1 && await kAfis.isVisible() && (await kAfis.getAttribute('src')) === GOSTERILEN, 'site: afiş kartta görünüyor (yönetimdeki gibi)');
     if (process.env.EKRAN) await kart.screenshot({ path: `${process.env.EKRAN}/ana-tel.png` });
     await kart.locator('.fs-kart-afis').click();
     dogru(await s.page.getByRole('dialog', { name: 'Breakfast Club afişi' }).isVisible() && s.page.url() === `${SITE}/`, 'site: kartta afişe dokununca tam ekran, sayfa değişmez');
@@ -43,7 +44,7 @@ const etk = { id: 7, tarih: gun(6), saat: '10.00', tur: 'bulusma', ad: 'Breakfas
       'site: karta dokununca etkinliğin sayfası açıldı (başlık + ana sayfaya dönüş)');
     await s.page.locator('.fe-afis').click();
     const tam = s.page.locator('.fs-tam');
-    dogru(await tam.isVisible() && (await tam.locator('img').getAttribute('src')) === AFIS, 'site: afiş tam ekran açıldı');
+    dogru(await tam.isVisible() && (await tam.locator('img').getAttribute('src')) === GOSTERILEN, 'site: afiş tam ekran açıldı');
     await tam.click({ position: { x: 10, y: 10 } });
     dogru(await tam.count() === 0, 'site: tam ekran dokununca kapandı');
     await s.page.locator('.fe-afis').click();
@@ -59,7 +60,7 @@ const etk = { id: 7, tarih: gun(6), saat: '10.00', tur: 'bulusma', ad: 'Breakfas
     const u = await sayfaAc(tarayici, { tablolar: { uyeler: [uye], odemeler: [], etkinlikler: [etk], etkinlik_kayitlari: [], anket_yanitlari: [], uyelik_dondurmalari: [], ayarlar: [] },
       rpc: { etkinlik_doluluk: () => [200, []], dekont_bekliyor: () => [200, false] } }, oturum('uye-1', 'deniz@posta.test'));
     await u.page.route('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', headers: { 'access-control-allow-origin': '*' }, body: QG }));
-    if (process.env.AFIS_DOSYA) await u.page.route(AFIS, (r) => r.fulfill({ status: 200, contentType: 'image/jpeg', body: require('fs').readFileSync(process.env.AFIS_DOSYA) }));
+    if (process.env.AFIS_DOSYA) await u.page.route(SITE + GOSTERILEN, (r) => r.fulfill({ status: 200, contentType: 'image/jpeg', body: require('fs').readFileSync(process.env.AFIS_DOSYA) }));
     await u.page.setViewportSize({ width: 390, height: 844 });
     await u.page.goto(`${SITE}/uye/`);
     await u.page.getByText('Merhaba Deniz').waitFor({ timeout: 15000 });
@@ -68,7 +69,7 @@ const etk = { id: 7, tarih: gun(6), saat: '10.00', tur: 'bulusma', ad: 'Breakfas
     await uk.waitFor({ timeout: 5000 });
     // Afiş kartta hep görünür (yönetimdeki kart gibi, 05.12.2026); dokununca tam ekran, sayfa değişmez
     const ukAfis = uk.locator('.fu-etk-kart-afis img');
-    dogru(await ukAfis.count() === 1 && (await ukAfis.getAttribute('src')) === AFIS && await ukAfis.isVisible(), 'üye: afiş kartta görünüyor');
+    dogru(await ukAfis.count() === 1 && (await ukAfis.getAttribute('src')) === GOSTERILEN && await ukAfis.isVisible(), 'üye: afiş kartta görünüyor');
     if (process.env.EKRAN) await u.page.screenshot({ path: `${process.env.EKRAN}/uye-390.png`, fullPage: false });
     await uk.locator('.fu-etk-kart-afis').click();
     const utam = u.page.getByRole('dialog', { name: 'Breakfast Club afişi' });
@@ -124,7 +125,7 @@ const etk = { id: 7, tarih: gun(6), saat: '10.00', tur: 'bulusma', ad: 'Breakfas
     dogru(await rozet.evaluate((e) => getComputedStyle(e).backgroundColor === 'rgb(216, 201, 241)' && getComputedStyle(e).color === 'rgb(17, 17, 17)'), 'site: rozet seçilen pastel renkte (lila), yazı siyah');
     dogru(await a1.page.locator('#bulusmalar button').filter({ hasText: 'YAYINDA!!' }).count() === 1, 'site: etkinliklerin üstünde aynı duyuru şeridi');
     await rozet.click({ force: true });  // rozet sürekli sallanıyor (animasyon)
-    dogru((await a1.page.locator('.fs-tam img').getAttribute('src')) === AFIS, 'site: resim seçiliyse tıklayınca tam ekran');
+    dogru((await a1.page.locator('.fs-tam img').getAttribute('src')) === GOSTERILEN, 'site: resim seçiliyse tıklayınca tam ekran');
     const a2 = await aylikSite({ goster: true, ay: 'Aralık', ust: '{ay} programı için', ana: 'AÇIK ÇAĞRI!', alt: '', tur: 'form', formId: '5' });
     await a2.page.goto(`${SITE}/`);
     await a2.page.locator('.fs-cagri-rozet').click({ force: true });

@@ -114,7 +114,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
       rpc: { etkinlik_doluluk: () => [200, []] } };
     const u = await sayfaAc(tarayici, uv, oturum('uye-1', 'deniz@posta.test'));
     await u.page.route(`${SB}/auth/v1/user`, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ id: 'uye-1', email: 'deniz@posta.test', aud: 'authenticated' }) }));
-    await u.page.route(AFIS, (r) => r.fulfill({ status: 200, contentType: 'image/png', body: PNG }));
+    await u.page.route(`${SITE}/afis/ornek.png`, (r) => r.fulfill({ status: 200, contentType: 'image/png', body: PNG }));
     await u.page.goto(`${SITE}/uye/`);
     await u.page.getByText('Merhaba Deniz').waitFor({ timeout: 15000 });
     dogru(await u.page.getByRole('link', { name: 'Yönetim paneli' }).getAttribute('href') === '/yonetim', 'üye: yönetici olan üyede yönetim paneline geçiş');
