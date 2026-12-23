@@ -6,7 +6,7 @@ Açılış günü Yönetim › İletişim › Site durumu'ndan tek tıkla kapat�
 
 Yayında değil. Tasarım demosundaki (claude.ai Design) sayfaların gerçek veriye bağlanmış hali.
 
-- `deneme-site/` statik site (Cloudflare Pages; `_headers` güvenlik başlıkları, `_redirects`, `functions/` kökte: /e/<id> etkinlik sayfası ve /sitemap.xml): `index.html` site, `/uye` üye paneli, `/yonetim` yönetici paneli, `/dekont` dekont yükleme.
+- `deneme-site/` statik site (Cloudflare Pages; `_headers` güvenlik başlıkları, `_redirects`, `functions/` kökte: /e/<id> etkinlik sayfası, /sitemap.xml ve /afis/<ad>: afişlerin Cloudflare'de saklanan kopyası, Supabase kotası için): `index.html` site, `/uye` üye paneli, `/yonetim` yönetici paneli, `/dekont` dekont yükleme.
   - `js/dc.js` tasarım sayfalarını (`sayfalar/*.dc.html`) çalıştıran küçük motor
   - `js/ortak.js` Supabase bağlantısı, giriş/çıkış, dekont yükleme
   - `js/yonetim.js`, `js/uye.js`, `js/site.js`, `js/dekont.js` sayfaların veri katmanı

@@ -46,6 +46,11 @@
 
   // Bağlantı ve kaynak adresleri: yalnız https:, mailto:, tel:, site içi (/…) ve sayfa içi (#…). Veritabanından gelen
   // "javascript:" gibi değerler çalışmasın; başka siteye götüren "//alan.com" da site içi sayılmaz. Kalanı "#" olur.
+  // Afişler ve ürün fotoğrafları Supabase'ten değil Cloudflare'deki kopyadan (/afis/<ad>; functions/afis) gelir: Supabase'in
+  // aylık trafik kotası dolmasın (23.12.2026). Yalnız gösterilen adres değişir, veritabanındaki kalır.
+  const afisAdresi = (a) => (typeof a === 'string'
+    ? a.replace(/^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/afisler\/((?:paylas\/)?[\w-][\w.-]*\.(?:jpe?g|png|webp))$/i, '/afis/$1') : a);
+
   const ADRES_OZELLIK = ['href', 'src', 'action', 'formaction'];
   function guvenliAdres(a) {
     const s = String(a).trim();
@@ -100,6 +105,7 @@
       let deger = yol !== null ? bak(kapsam, yol) : (a.value.includes('{{') ? yerlestir(a.value, kapsam) : a.value);
       const kucuk = ad.toLowerCase();
       if (kucuk === 'href' && typeof deger === 'string') deger = hrefCevir(deger);
+      if (kucuk === 'src' && el.tagName.toUpperCase() === 'IMG') deger = afisAdresi(deger);
       if (ADRES_OZELLIK.includes(kucuk) && deger != null && deger !== false) deger = guvenliAdres(deger);
       if (OZELLIK.includes(kucuk)) el.__ozellik[kucuk] = kucuk === 'value' ? (deger == null ? '' : deger) : !!(deger === '' || deger);
       if (BOS_DEGER.includes(kucuk)) {
