@@ -113,11 +113,11 @@ a{color:#111111}a:hover{color:#000000}
 .fu-tv-s2 .fu-tv-k{opacity:0}
 .fu-tv-ciz{position:relative;animation:fu-tv-dus2 24s infinite !important}
 .fu-tv-ust{font-size:3.3em !important;white-space:nowrap;opacity:0;animation:fu-tv-dus 24s infinite}
-/* Fiyat: 6.000 TL gelir, 6 aşağı düşüp yuvarlanır, yerine yukarıdan 3 iner, kutu yeşile döner */
+/* Fiyat: 6.000 TL gelir, eski karşılaştırma tutarı aşağı düşer, yerine güncel aidat iner, kutu yeşile döner */
 .fu-tv-fiyat{font:700 5em/1 'Amatic SC',cursive !important;white-space:nowrap;border:.06em solid transparent;border-radius:.25em;padding:.02em .2em;animation:fu-tv-fgel 24s infinite,fu-tv-fkutu 24s infinite !important}
-.fu-tv-hane{position:relative;display:inline-block}
-.fu-tv-alti{display:inline-block;transform-origin:50% 100%;animation:fu-tv-alti 24s infinite}
-.fu-tv-uc{position:absolute;left:0;top:0;opacity:0;animation:fu-tv-uc3 24s infinite}
+.fu-tv-hane{display:inline-grid;justify-items:center;align-items:center}
+.fu-tv-alti{grid-area:1/1;display:inline-block;transform-origin:50% 100%;animation:fu-tv-alti 24s infinite}
+.fu-tv-uc{grid-area:1/1;opacity:0;animation:fu-tv-uc3 24s infinite}
 @keyframes fu-tv-fgel{0%,53%{opacity:0;transform:translateY(-.4em)}55%,100%{opacity:1;transform:none}}
 @keyframes fu-tv-alti{0%,57.5%{transform:none;opacity:1}60%{transform:translateY(.9em) rotate(35deg);opacity:1}61.5%,100%{transform:translateY(2.2em) rotate(80deg);opacity:0}}
 @keyframes fu-tv-uc3{0%,60.5%{opacity:0;transform:translateY(-1.4em)}62%{opacity:1;transform:translateY(.12em)}62.8%,100%{opacity:1;transform:none}}
@@ -727,7 +727,7 @@ label:has(> input[type="checkbox"]){min-height:44px;cursor:pointer}
             </div>
             <div class="fu-tv-s fu-tv-s2">
               <p class="fu-tv-k fu-tv-ust">30 gün aramızdasın</p>
-              <p class="fu-tv-k fu-tv-fiyat"><span class="fu-tv-hane"><span class="fu-tv-alti">6</span><span class="fu-tv-uc">3</span></span>.000 TL</p>
+              <p class="fu-tv-k fu-tv-fiyat"><span class="fu-tv-hane"><span class="fu-tv-alti">6.000 TL</span><span class="fu-tv-uc">{{ aidatYazi }}</span></span></p>
               <img class="fu-tv-m fu-tv-m2" src="/_blob/5d4246c48f300edcce7178b1c6845750" alt="">
             </div>
             <div class="fu-tv-s fu-tv-s3">
@@ -871,7 +871,7 @@ class Component extends DCLogic {
     const durumTur = aktif ? 'aktif' : bitis ? 'doldu' : 'basvuru';
     const kalan = aktif && bitis ? gunFark(bitis, BUGUN) : 0;
     const dond = this.state.dondurma;
-    const AIDAT = TL(canli ? window.FCU.aidat || 3000 : 3000);
+    const AIDAT = TL(canli ? window.FCU.aidat || 4000 : 4000);
     const dekontBekliyor = !aktif && !!h.dekontBekliyor;  // yüklediği dekont incelemede: yeniden ödeme istenmez
     const uyari = dekontBekliyor
       ? { baslik: 'Dekontun inceleniyor', metin: 'Dekontun bize ulaştı, inceleniyor. Onaylanınca üyeliğin başlar ve e-postayla haber veririz.', dugme: '' }
@@ -1122,7 +1122,7 @@ class Component extends DCLogic {
       tvVar: sekme === 'etkinlikler' && !aktif && !this.state.tvKapali,
       ...(() => {
         // TV'deki hesap gerçek veriden: önümüzdeki 30 günde üyeye ücretsiz buluşmaların bilet toplamı ↔ üyelik
-        const aidatSayi = canli ? window.FCU.aidat || 3000 : 3000;
+        const aidatSayi = canli ? window.FCU.aidat || 4000 : 4000;
         const sinir = gunEkle(BUGUN, 30);
         const liste = Object.values(this.state.kayit || {}).filter((e) => e.tarih >= BUGUN && e.tarih <= sinir);
         const ucretsizHepsi = liste.filter((e) => e.uye === 'ucretsiz' && e.fiyat > 0).sort((a, b) => a.tarih.localeCompare(b.tarih));

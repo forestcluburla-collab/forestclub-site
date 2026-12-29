@@ -70,7 +70,7 @@
   ]);
   if (etk.error) throw new Error('bağlantı kurulamadı, sayfayı yenile');
   const ayar = Object.fromEntries((ayr.data || []).map((x) => [x.anahtar, x.deger]));
-  const aidat = Number(ayar.aidat) || 3000;
+  const aidat = Number(ayar.aidat) || 4000;
   const kartAcik = ayar.kart_odeme === true;
   const doluluk = new Map(dol.map((x) => [x.etkinlik_id, x.kayitli || 0]));
   const etkler = etk.data.filter((e) => e.tarih >= bugun() && Number(e.bilet_fiyati) > 0)

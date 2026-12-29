@@ -3,7 +3,8 @@
   "private": true,
   "description": "Forest Club Urla deneme sitesi: tarayıcı testleri (Supabase sahte, CSP uygulanmış)",
   "scripts": {
-    "tarayici": "node tarayici/hepsi.js"
+    "tarayici": "node tarayici/hepsi.js",
+    "aidat:kontrol": "node aidat_yerel.js"
   },
   "devDependencies": {
     "@supabase/supabase-js": "2.45.4",

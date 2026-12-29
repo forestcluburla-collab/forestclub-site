@@ -339,8 +339,8 @@ class Component extends DCLogic {
     const TL = (n) => (n ? `${n.toLocaleString('tr-TR')} TL` : 'Ücretsiz');
     // Destek ol: kart yalnız canlıda ve kart_odeme açıkken; kopyalama panoya, olmazsa metin seçilir
     // Tutar yönetimdeki aidat ayarından (ayarlar.aidat); IBAN ve alıcı ayar.js'ten
-    const odemeBilgi = { ...((window.FC_AYAR && window.FC_AYAR.odeme) || { tutar: '3.000 TL', alici: '', iban: '' }),
-      ...(Number(AYAR.aidat) > 0 ? { tutar: `${Number(AYAR.aidat).toLocaleString('tr-TR')} TL` } : {}) };
+    const odemeBilgi = { ...((window.FC_AYAR && window.FC_AYAR.odeme) || { alici: '', iban: '' }),
+      tutar: `${(Number(AYAR.aidat) > 0 ? Number(AYAR.aidat) : 4000).toLocaleString('tr-TR')} TL` };
     const kartAcik = !canli || AYAR.kart_odeme === true;
     // Destek ol: kartla destek henüz iyzico'da (çalışmıyor); Shopier'e taşınana kadar yalnız IBAN
     const destekKartAcik = kartAcik;
@@ -582,8 +582,8 @@ class Component extends DCLogic {
       galeriVar: !canli, metinlerVar: !canli,
       sss: [
         { soru: 'Üyelik ne kadar, nasıl ödeniyor?', cevap: canli && AYAR.kart_odeme !== true
-          ? `30 günlük üyelik ${Number(AYAR.aidat || 3000).toLocaleString('tr-TR')} TL. Havale / EFT ile ödersin, dekontunu sitedeki dekont sayfasından yüklersin; onaylanınca üyeliğin başlar. Otomatik ücret çekilmez; devam etmek istediğinde yeni dönemi ödersin.`
-          : `30 günlük üyelik ${Number(AYAR.aidat || 3000).toLocaleString('tr-TR')} TL. Kartla ödersin, üyeliğin hemen başlar. Otomatik ücret çekilmez; devam etmek istediğinde yeni dönemi ödersin.` },
+          ? `30 günlük üyelik ${Number(AYAR.aidat || 4000).toLocaleString('tr-TR')} TL. Havale / EFT ile ödersin, dekontunu sitedeki dekont sayfasından yüklersin; onaylanınca üyeliğin başlar. Otomatik ücret çekilmez; devam etmek istediğinde yeni dönemi ödersin.`
+          : `30 günlük üyelik ${Number(AYAR.aidat || 4000).toLocaleString('tr-TR')} TL. Kartla ödersin, üyeliğin hemen başlar. Otomatik ücret çekilmez; devam etmek istediğinde yeni dönemi ödersin.` },
         { soru: 'Üye olmadan gelebilir miyim?', cevap: 'Bir üyemizden tanışma bileti aldıysan bir etkinliğe ücretsiz gelebilirsin: sitedeki “Tanışma biletimle rezervasyon oluştur” ile yerini ayır. Tanışma rezervasyonu etkinlikten 1 gün önce, yer varsa açılır; bilet bir kez kullanılır.' },
         { soru: 'Etkinliklere nasıl kayıt oluyorum?', cevap: 'Üye panelinde etkinliğin altındaki “Randevu oluştur”a bas. Kontenjan doluysa bekleme listesine yazılırsın; yer açılınca e-postayla haber veririz.' },
         { soru: 'Yağmur yağarsa ne olur?', cevap: 'Etkinlik iptal edilir ya da ertelenirse sitenin en üstünde duyuru çıkar ve kayıtlı herkese e-posta göndeririz.' },
@@ -840,7 +840,7 @@ class Component extends DCLogic {
       yaklasanYok: !(tur === 'tumu' ? tumu : tumu.filter((b) => b.tur === tur)).some((b) => b.tarih >= BUGUN),
       yaklasanYokYazi: window.FCS_HATA ? 'Etkinlikler şu an yüklenemiyor. Biraz sonra sayfayı yenile; Instagram ve WhatsApp topluluğundan da takip edebilirsin.'
         : 'Yeni etkinlikler yakında duyurulacak. Instagram ve WhatsApp topluluğunu takipte kal.',
-      aidatYazi: `${Number(AYAR.aidat || 3000).toLocaleString('tr-TR')} TL`,
+      aidatYazi: `${Number(AYAR.aidat || 4000).toLocaleString('tr-TR')} TL`,
       ...(() => {
         // Gönüllü ol formu
         const gn = { ad: '', eposta: '', tel: '', not: '', kvkk: false, alanlar: [], ...(this.state.gn || {}) };

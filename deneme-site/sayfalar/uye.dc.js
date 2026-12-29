@@ -113,7 +113,7 @@ class Component extends DCLogic {
     const durumTur = aktif ? 'aktif' : bitis ? 'doldu' : 'basvuru';
     const kalan = aktif && bitis ? gunFark(bitis, BUGUN) : 0;
     const dond = this.state.dondurma;
-    const AIDAT = TL(canli ? window.FCU.aidat || 3000 : 3000);
+    const AIDAT = TL(canli ? window.FCU.aidat || 4000 : 4000);
     const dekontBekliyor = !aktif && !!h.dekontBekliyor;  // yüklediği dekont incelemede: yeniden ödeme istenmez
     const uyari = dekontBekliyor
       ? { baslik: 'Dekontun inceleniyor', metin: 'Dekontun bize ulaştı, inceleniyor. Onaylanınca üyeliğin başlar ve e-postayla haber veririz.', dugme: '' }
@@ -364,7 +364,7 @@ class Component extends DCLogic {
       tvVar: sekme === 'etkinlikler' && !aktif && !this.state.tvKapali,
       ...(() => {
         // TV'deki hesap gerçek veriden: önümüzdeki 30 günde üyeye ücretsiz buluşmaların bilet toplamı ↔ üyelik
-        const aidatSayi = canli ? window.FCU.aidat || 3000 : 3000;
+        const aidatSayi = canli ? window.FCU.aidat || 4000 : 4000;
         const sinir = gunEkle(BUGUN, 30);
         const liste = Object.values(this.state.kayit || {}).filter((e) => e.tarih >= BUGUN && e.tarih <= sinir);
         const ucretsizHepsi = liste.filter((e) => e.uye === 'ucretsiz' && e.fiyat > 0).sort((a, b) => a.tarih.localeCompare(b.tarih));

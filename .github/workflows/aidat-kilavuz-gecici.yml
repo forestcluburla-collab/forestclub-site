@@ -1,0 +1,42 @@
+name: Aidat kılavuz video üretimi
+on:
+  push:
+    branches: [aidat-4000-20261229]
+permissions:
+  contents: read
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - no: 1
+            adlar: "afis aktarim aylik-rozet bilet-onayla dekont-eslestir dekont-onayla dekont-reddet dugun-davet elden-odeme envanter-duzelt"
+          - no: 2
+            adlar: "envanter-ekle ertele etkinlik-duzelt etkinlik-ekle etkinlik-maliyet etkinlik-sil fatura form-cevap form-yap gelir"
+          - no: 3
+            adlar: "gider gonullu hazir-liste hediye iletisim-bilgi iptal iptal-geri is-ekle karekod kart-ac-kapa"
+          - no: 4
+            adlar: "kayit-sil kod-duzelt kod-ekle kontenjan kvkk mail-gitti-mi mail-metni min-kisi muaf paylas"
+          - no: 5
+            adlar: "puanlar siparis site-duyuru stok tanisma toplu-csv tur urun-ekle urun-etkinlik uye-bul"
+          - no: 6
+            adlar: "uye-duyuru uye-duzelt uye-liste uye-not yoklama"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix testler
+      - run: cd testler && npx playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Kılavuz videoları (yalnız örnek veri)
+        run: |
+          mkdir -p "$RUNNER_TEMP/kilavuz"
+          CIKTI="$RUNNER_TEMP/kilavuz" KOSUT=2 node testler/kilavuz/cek.js ${{ matrix.adlar }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kilavuz-${{ matrix.no }}
+          path: ${{ runner.temp }}/kilavuz
+          if-no-files-found: error
