@@ -113,8 +113,8 @@ const kullanici = (page, id, email) => page.route(`${SB}/auth/v1/user`, (r) => r
 
     // Kartla ödeme (kart_odeme açık): iyzico sayfasına gider
     await sekme(u.page, 'Üyeliğim');
-    await u.page.getByRole('button', { name: 'Kartla yenile · 3.000 TL' }).click();
-    await u.page.getByRole('button', { name: 'Kartla öde · 3.000 TL' }).click();
+    await u.page.getByRole('button', { name: 'Kartla yenile · 4.000 TL' }).click();
+    await u.page.getByRole('button', { name: 'Kartla öde · 4.000 TL' }).click();
     await u.page.waitForURL(/robots\.txt\?iyzico$/, { timeout: 5000 });
     dogru(odemeBaslat && /^Bearer eyJ[\w-]+\.[\w-]+\.imza$/.test(odemeBaslat.authorization), 'odeme-baslat oturum anahtarıyla çağrıldı, iyzico sayfasına gidildi');
     dogru(!u.konsol.some((x) => /pageerror/.test(x)), `üye: sayfa hatası yok ${u.konsol.filter((x) => /pageerror/.test(x)).join(' | ')}`);

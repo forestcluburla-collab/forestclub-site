@@ -89,7 +89,7 @@ class Component extends DCLogic {
     // Karekod numarası = sıra (0 → FC-U-0001 Deniz Yılmaz)
     this.KISILER = this.DEMO.kisiler.map((k) => k.ad);
     // Aidat tutarı ayarlardan (ayarlar.aidat); elden ödeme formu ve muhasebe özeti bunu kullanır
-    this.AIDAT_YAZI = (Number(window.FC && window.FC.ayarlar && window.FC.ayarlar.aidat) || 3000).toLocaleString('tr-TR');
+    this.AIDAT_YAZI = (Number(window.FC && window.FC.ayarlar && window.FC.ayarlar.aidat) || 4000).toLocaleString('tr-TR');
     this.EBOS = { giris: 'satin', ad: '', kategori: 'Yoga / hareket', adet: '1', birim: 'adet', tarih: this.BUGUN, konum: '', tutar: '', kasa: 'banka', muhasebe: true, firma: '', karsilik: '', kaynak: '', not: '', foto: '' };
     this.state = {
       adim: window.FC_SIFRE_YENILE ? 'yeniSifre' : 'giris', eposta: window.FC ? window.FC.eposta : '', sifre: '', hatirla: true, yeni1: '', yeni2: '', girisHata: '', geciciGitti: false,
@@ -986,7 +986,7 @@ class Component extends DCLogic {
     // Aidat gelirleri muhasebeye
     const aidat = [];
     kisiler.forEach((k) => k.odemeler.forEach((o) => aidat.push({
-      tarih: o.tarih, tur: 'gelir', kategori: 'Aidat', kasa: o.yol === 'kart' ? 'banka' : 'nakit', tutar: 3000,
+      tarih: o.tarih, tur: 'gelir', kategori: 'Aidat', kasa: o.yol === 'kart' ? 'banka' : 'nakit', tutar: 4000,
       aciklama: `Aidat · ${k.ad}`, otomatik: o.yol === 'kart', odeme: o.yol, belge: o.yol === 'kart' ? 'iyzico' : '',
     })));
     // Bilet satışları: her etkinliğin satılan biletleri 1-3 satış hâlinde, son iki haftada

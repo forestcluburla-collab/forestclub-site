@@ -15,7 +15,7 @@ function veri(sablonlar) {
   const t = {
     yoneticiler: [{ ad: 'Pelin', user_id: 'yon-1' }, { ad: 'Ezgi', user_id: 'yon-2' }],
     uyeler,
-    odemeler: uyeler.filter((u) => u.bitis).map((u, i) => ({ id: i + 1, uye_id: u.id, tarih: i === 1 ? gun(-1) : u.baslangic, tutar: 3000, yol: i === 1 ? 'elden' : 'kart', aciklama: 'Aidat · 30 gün' })),
+    odemeler: uyeler.filter((u) => u.bitis).map((u, i) => ({ id: i + 1, uye_id: u.id, tarih: i === 1 ? gun(-1) : u.baslangic, tutar: 4000, yol: i === 1 ? 'elden' : 'kart', aciklama: 'Aidat · 30 gün' })),
     etkinlikler: [e(10, 1, '10.00', 'bulusma', 'Breakfast Club', 'Merve', 30, 2500, 'ucretsiz', { satilan_bilet: 2 }), e(11, 4, '10.00', 'hareket', 'Tai Chi', 'Elif', 12, 1000, 'ucretsiz'),
       e(12, 9, '17.30', 'bulusma', 'Sunset Club', 'DJ Sivo', 40, 1500, 'yuzde50'), e(13, 15, '14.00', 'atolye', 'Seramik Atölyesi', 'Şule', 10, 1500, 'yuzde50'),
       e(8, -3, '09.00', 'yoga', 'Orman Yogası', 'Derya', 15, 1000, 'ucretsiz', { anket_sayisi: 3, anket_ortalama: 4.7 })],
@@ -24,24 +24,24 @@ function veri(sablonlar) {
     tanisma_biletleri: [{ id: 1, ad: 'Ada Tan', eposta: 'ada@ornek.com', tel: '0532 000 00 31', alinis: gun(-1), kod: 'FC-T-7K2M9P', referans: 'Deniz Yılmaz', bilet_no: '104', etkinlik_id: 10, durum: 'bekliyor' }],
     muhasebe_hareketleri: [
       { id: 1, tarih: gun(0).slice(0, 8) + '01', tur: 'gelir', tutar: 24000, kasa: 'banka', kategori: 'Diğer gelir', aciklama: 'Ay başı bakiye' },
-      { id: 2, tarih: gun(-2), tur: 'gelir', tutar: 3000, kasa: 'banka', kategori: 'Aidat', aciklama: 'Aidat · Deniz Yılmaz', otomatik: true, odeme: 'kart' },
-      { id: 3, tarih: gun(-1), tur: 'gelir', tutar: 3000, kasa: 'nakit', kategori: 'Aidat', aciklama: 'Aidat · Ece Arslan', otomatik: true, odeme: 'elden' },
+      { id: 2, tarih: gun(-2), tur: 'gelir', tutar: 4000, kasa: 'banka', kategori: 'Aidat', aciklama: 'Aidat · Deniz Yılmaz', otomatik: true, odeme: 'kart' },
+      { id: 3, tarih: gun(-1), tur: 'gelir', tutar: 4000, kasa: 'nakit', kategori: 'Aidat', aciklama: 'Aidat · Ece Arslan', otomatik: true, odeme: 'elden' },
       { id: 4, tarih: gun(-3), tur: 'gider', tutar: 1200, kasa: 'nakit', kategori: 'İkram', aciklama: 'Kahve ve meyve', etkinlik_id: 8 },
       { id: 5, tarih: gun(-3), tur: 'gelir', tutar: 2000, kasa: 'banka', kategori: 'Etkinlik katılım ücreti', aciklama: 'Orman Yogası biletleri', etkinlik_id: 8, otomatik: true }].map((h) => ({ hedef_kasa: null, etkinlik_id: null, belge: null, otomatik: false, odeme: null, fatura_durum: null, fatura_no: null, fatura_tarih: null, ...h })),
     envanter: [[1, 'Yoga matı', 'Yoga / hareket', 18, 'adet', 'satin', 'Depo'], [2, 'Kahve çekirdeği', 'Mutfak / ikram', 3, 'paket', 'firma', 'Mutfak'], [3, 'Katlanır sandalye', 'Mobilya / kamp', 12, 'adet', 'diger', 'Depo'], [4, 'Yelpaze', 'Diğer', 10, 'adet', 'satin', 'Satış ürünü']]
       .map(([id, ad, kategori, adet, birim, giris, konum]) => ({ id, ad, kategori, adet, birim, giris, tarih: gun(-20), tutar: giris === 'satin' ? 4800 : null, kasa: 'banka', firma: giris === 'firma' ? 'Örnek Kahve' : null, karsilik: null, kaynak: giris === 'diger' ? 'Üye bağışı' : null, konum, notlar: null, foto: null })),
     envanter_dusumleri: [], eposta_sablonlari: sablonlar,
-    dekontlar: [{ id: 1, uye_id: 2, ad: 'Ece Arslan', eposta: 'ece@ornek.com', tutar: 3000, dosya: 'a.pdf', durum: 'bekliyor', sonuc: null, created_at: an(0, '09:12'), odeme_tarihi: gun(-1) },
-      { id: 2, uye_id: 3, ad: 'Mert Kaya', eposta: 'mert@ornek.com', tutar: 3000, dosya: 'b.pdf', durum: 'bekliyor', sonuc: null, created_at: an(0, '08:40'), odeme_tarihi: gun(0) }],
+    dekontlar: [{ id: 1, uye_id: 2, ad: 'Ece Arslan', eposta: 'ece@ornek.com', tutar: 4000, dosya: 'a.pdf', durum: 'bekliyor', sonuc: null, created_at: an(0, '09:12'), odeme_tarihi: gun(-1) },
+      { id: 2, uye_id: 3, ad: 'Mert Kaya', eposta: 'mert@ornek.com', tutar: 4000, dosya: 'b.pdf', durum: 'bekliyor', sonuc: null, created_at: an(0, '08:40'), odeme_tarihi: gun(0) }],
     bilet_istekleri: [{ id: 1, ad: 'Ada Tan', eposta: 'ada@ornek.com', tel: '0532 000 00 31', tutar: 2000, kalemler: [{ etkinlik_id: 11, adet: 2 }], odeme_yolu: 'havale', dosya: 'c.pdf', durum: 'bekliyor', sonuc: null, yuklendi: true, tur: 'bilet', hediye: null, created_at: an(0, '09:30') },
-      { id: 2, ad: 'Kaan Polat', eposta: 'kaan@ornek.com', tel: '0532 000 00 11', tutar: 3000, kalemler: [], odeme_yolu: 'kart', dosya: null, durum: 'onaylandi', sonuc: 'Kartla ödendi', yuklendi: true, tur: 'uyelik', hediye: { alici: 'Lale', tema: 'dogumgunu' }, created_at: an(-1, '15:10') }],
+      { id: 2, ad: 'Kaan Polat', eposta: 'kaan@ornek.com', tel: '0532 000 00 11', tutar: 4000, kalemler: [], odeme_yolu: 'kart', dosya: null, durum: 'onaylandi', sonuc: 'Kartla ödendi', yuklendi: true, tur: 'uyelik', hediye: { alici: 'Lale', tema: 'dogumgunu' }, created_at: an(-1, '15:10') }],
     acik_cagri: [{ id: 1, baslik: 'Ormanda film gecesi', created_at: an(-2), ad: 'Ozan Çelik', iletisim: 'ozan@ornek.com', uye: 'Evet', alan: 'Sinema', anlatim: 'Açık havada kısa film gösterimi.', deneyim: '', sure: '2 saat', kisi: '30', gunler: 'Cuma', ihtiyac: 'Perde', notlar: '' }],
     gonulluler: [{ id: 1, ad: 'Lale Er', eposta: 'lale@ornek.com', tel: '0532 000 00 12', alanlar: ['Kurulum', 'Karşılama'], notlar: 'Hafta sonları uygunum.', durum: 'yeni', created_at: an(-1) }],
     formlar: [{ id: 1, baslik: 'Yeni ay önerileri', aciklama: 'Ne yapmak istersin?', acik: true, ozel: false, anahtar: 'x1', created_at: an(-9), sorular: [{ id: 's1', metin: 'Hangi etkinliği istersin?', tur: 'tek', secenekler: ['Yoga', 'Müzik', 'Atölye'], zorunlu: true }, { id: 's2', metin: 'Bir önerin var mı?', tur: 'uzun', zorunlu: false }] }],
     form_yanitlari: [[1, 'Yoga', 'Sabah erken olsun'], [2, 'Müzik', 'Akustik gece'], [4, 'Atölye', '']].map(([uye_id, a, b], i) => ({ id: i + 1, form_id: 1, uye_id, cevaplar: { s1: a, s2: b }, created_at: an(-i - 1) })),
     eposta_kuyrugu: [[5, 'onay', 'ece@ornek.com', 'gonderildi', null], [4, 'hatirlatma', 'mert@ornek.com', 'hata', 'Adres bulunamadı'], [3, 'basvuru', 'zeynep@ornek.com', 'gonderildi', null], [2, 'duyuru', 'can@ornek.com', 'bekliyor', null]]
       .map(([id, sablon, alici, durum, son_hata]) => ({ id, sablon, alici, durum, deneme: 1, son_hata, created_at: an(0, `0${id}:10`), gonderim_at: an(0, `0${id}:11`) })),
-    ayarlar: Object.entries({ kart_odeme: true, aidat: 3000, yakinda: false, tanisma_acik: true, site_duyurusu: { metin: '' }, iletisim: { eposta: 'forestcluburla@gmail.com', tel: '', alan: 'Pinya, Urla', topluluk: '', instagram: 'https://www.instagram.com/forestcluburla' }, aylik_duyuru: { acik: true, ay: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'][Number(gun(0).slice(5, 7)) - 1] } }).map(([anahtar, deger]) => ({ anahtar, deger, herkese_acik: true })),
+    ayarlar: Object.entries({ kart_odeme: true, aidat: 4000, yakinda: false, tanisma_acik: true, site_duyurusu: { metin: '' }, iletisim: { eposta: 'forestcluburla@gmail.com', tel: '', alan: 'Pinya, Urla', topluluk: '', instagram: 'https://www.instagram.com/forestcluburla' }, aylik_duyuru: { acik: true, ay: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'][Number(gun(0).slice(5, 7)) - 1] } }).map(([anahtar, deger]) => ({ anahtar, deger, herkese_acik: true })),
     veri_talepleri: [{ id: 1, uye_id: 5, ad: 'Can Öztürk', eposta: 'can@ornek.com', durum: 'bekliyor', created_at: an(-2), tamam_at: null }],
     uye_notlari: [], anket_yanitlari: [[1, 5, 'Çok huzurluydu, teşekkürler!'], [2, 5, 'Hoca harikaydı.'], [4, 4, 'Biraz daha uzun olabilir.']].map(([uye_id, puan, yorum]) => ({ etkinlik_id: 8, uye_id, puan, yorum, created_at: an(-2) })),
     urunler: [{ id: 1, ad: 'Yelpaze', fiyat: 1500, foto: null, aktif: true, aciklama: null, secki: false, secen: null, envanter_id: 4 }], etkinlik_urunleri: [],
@@ -60,6 +60,7 @@ function veri(sablonlar) {
   const girdi = new Set();
   const mail = (g) => ({ konu: g.p_konu, metin: `Merhaba Deniz,\n\n${g.p_metin}\n\nForest Club Urla`, afis: 0, adet: 1, eposta: 'pelin@ornek.com' });
   const rpc = {
+    etkinlik_doluluk: () => t.etkinlikler.map((e) => ({ etkinlik_id: e.id, kayitli: t.etkinlik_kayitlari.filter((k) => k.etkinlik_id === e.id && k.durum === 'kayitli').length })),
     saglik_ozeti: () => ({ satirlar: [] }), tanisma_kart_ozeti: () => ({ toplam: 200, bos: 163 }), tanisma_kartlari_ekle: () => ({ eklenen: 3, atlanan: 0, toplam: 203, bos: 166 }),
     hareket_sil: () => ({ tur: 'kayit' }),
     uye_duzelt: (g) => { const u = bul('uyeler', g.p_uye); Object.assign(u, { ad: g.p_ad || u.ad, eposta: g.p_eposta || u.eposta, bitis: g.p_bitis || u.bitis }); return u; },

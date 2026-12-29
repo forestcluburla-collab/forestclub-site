@@ -9,7 +9,7 @@ class Component extends DCLogic {
   renderVals() {
     return {
       formda: !this.state.gitti, gitti: this.state.gitti, eposta: this.state.eposta, hata: this.state.hata,
-      odeme: (window.FC_AYAR && window.FC_AYAR.odeme) || { tutar: '3.000 TL', alici: '', iban: '' },
+      odeme: { ...((window.FC_AYAR && window.FC_AYAR.odeme) || { alici: '', iban: '' }), tutar: window.FCD_AIDAT || '4.000 TL' },
       epostaYaz: (e) => this.setState({ eposta: e.target.value, hata: '' }),
       dosyaSec: (e) => { const f = e.target.files && e.target.files[0]; this.setState({ dosya: f || null, hata: '' }); },
       gonder: () => {

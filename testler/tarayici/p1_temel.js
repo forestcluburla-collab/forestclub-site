@@ -135,7 +135,7 @@ function yonetimVerisi() {
       await page.getByRole('button', { name: 'Kaydet' }).first().click();
       await page.getByText(/elden ödeme nakit kasaya yazıldı; üyelik .* tarihine kadar uzadı/).waitFor({ timeout: 5000 });
       const e = v.rpcler.find((x) => x[0] === 'elden_odeme');
-      dogru(e && e[1].p_uye === 3 && e[1].p_tutar === 3000 && e[1].p_tarih === gun(0), `D4: elden_odeme sunucuda, uye_id=3 (${JSON.stringify(e && e[1])})`);
+      dogru(e && e[1].p_uye === 3 && e[1].p_tutar === 4000 && e[1].p_tarih === gun(0), `D4: elden_odeme sunucuda, uye_id=3 (${JSON.stringify(e && e[1])})`);
       await page.waitForTimeout(500);
       dogru(!istekler.some((x) => x.yol.endsWith('/muhasebe_hareketleri') && x.yontem === 'POST') && !istekler.some((x) => x.yol.endsWith('/odemeler') && x.yontem !== 'GET'),
         'D4: tarayıcı muhasebe / ödeme / üye satırını kendisi yazmadı');

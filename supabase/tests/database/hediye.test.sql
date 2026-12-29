@@ -40,7 +40,7 @@ select is((select veri ->> 'ad' from eposta_kuyrugu where sablon = 'hediye_bilet
 
 -- Üyelik: havale + yönetici onayı
 create temp table t_3 as select hediye_istegi_ac('uyelik', 'Ali Veren', 'ali@test.invalid', '05320000000', '[]', '{"alici": "Yeni Kişi", "eposta": "yeni-kisi@test.invalid"}', 'yeni/1730000000000-hed00003', 'havale') as r;
-select is((select (r ->> 'tutar')::numeric from t_3), coalesce((ayar('aidat'))::numeric, 3000), 'üyelik tutarı aidat');
+select is((select (r ->> 'tutar')::numeric from t_3), coalesce((ayar('aidat'))::numeric, 4000), 'üyelik tutarı aidat');
 insert into storage.objects (bucket_id, name) values ('dekontlar', 'yeni/1730000000000-hed00003');
 select is(bilet_kaydet((select (r ->> 'id')::bigint from t_3), 'ali@test.invalid'), 'tamam', 'dekont kaydı');
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-4000-8000-0000000000e1', 'role', 'authenticated', 'aal', 'aal2')::text, true);
