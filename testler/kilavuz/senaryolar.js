@@ -272,4 +272,14 @@ ekle('form-cevap', 'Form cevaplarını gör', 'Listeyi Excel’e indir', '', asy
 ekle('dugun-davet', 'Düğün davet bağlantısı', 'Çift formu kendi doldurur', 'Doldurunca “Talepler”e düşer.', async (s) => {
   await s.sekme('Düğün'); await s.bekle(1500); await s.yazi('Davet formunu aç'); await s.bas(s.f.locator('#fc-dugun button:visible').filter({ hasText: /bağlantı|davet/i }).first()); await s.yazi('Çiftin adını yaz'); await s.yaz(s.alan('Çiftin adı'), 'Ada & Can'); await s.yazi('“Bağlantı oluştur”a dokun'); await s.bas(s.dugme('Bağlantı oluştur'), { sonra: 2 });
 });
+ekle('hediye', 'Hediye et nasıl çalışıyor?', 'Bilet veya 30 günlük üyelik', 'Ödeme onaylanınca davetiye e-postayla gider.', async (s) => {
+  await s.f.locator('[name=alici]').waitFor({ timeout: 15000 });
+  await s.yazi('Bilet ya da 1 aylık üyelik seç'); await s.goster(s.f.locator('label').filter({ hasText: '1 aylık üyelik' }).first(), 2.2);
+  await s.yazi('Alıcının adını ve e-postasını yaz'); await s.yaz(s.f.locator('[name=alici]'), 'Ada'); await s.yaz(s.f.locator('[name=alici_eposta]'), 'ada@posta.test');
+  await s.yazi('Davetiyeye not ekle'); await s.yaz(s.f.locator('[name=not]'), 'Doğada birlikte nice güzel günlere!');
+  await s.yazi('Kendi bilgilerini yaz'); await s.yaz(s.f.locator('[name=ad]'), 'Deniz'); await s.yaz(s.f.locator('[name=eposta]'), 'deniz@posta.test');
+  await s.yaz(s.f.locator('[name=tel]'), '0532 000 00 00');
+  await s.yazi('Kart ya da havale seç; toplamı kontrol et'); await s.goster(s.f.locator('.tutar'), 2.8);
+  await s.yazi('Onayla ve ödeme adımına geç'); await s.goster(s.f.locator('.dugme'), 2);
+}, { oturumlu: null, yol: '/hediye/?tur=uyelik' });
 module.exports = v;

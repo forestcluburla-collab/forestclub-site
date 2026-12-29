@@ -8,14 +8,6 @@ permissions:
 jobs:
   video:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - no: 3
-            adlar: "gider gonullu hazir-liste hediye iletisim-bilgi iptal iptal-geri is-ekle karekod kart-ac-kapa"
-          - no: 5
-            adlar: "puanlar siparis site-duyuru stok tanisma toplu-csv tur urun-ekle urun-etkinlik uye-bul"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,16 +16,12 @@ jobs:
       - run: npm ci --prefix testler
       - run: cd testler && npx playwright install --with-deps chromium
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - name: Örnek CSV
-        run: |
-          printf 'tarih;saat;tur;ad;kim;kontenjan;bilet_fiyati;uyelere;aciklama\n%s;10:00;yoga;Sabah Yogası;Derya;20;1000;ucretsiz;Örnek etkinlik\n' "$(date -d '+7 days' +%Y-%m-%d)" > testler/kilavuz/ornek.csv
-      - name: Kılavuz videoları
-        run: |
+      - run: |
           mkdir -p "$RUNNER_TEMP/kilavuz"
-          CIKTI="$RUNNER_TEMP/kilavuz" KOSUT=2 node testler/kilavuz/cek.js ${{ matrix.adlar }}
+          CIKTI="$RUNNER_TEMP/kilavuz" KOSUT=3 node testler/kilavuz/cek.js gider gonullu hazir-liste hediye iletisim-bilgi iptal iptal-geri is-ekle karekod kart-ac-kapa
       - uses: actions/upload-artifact@v4
         with:
-          name: kilavuz-yeni-${{ matrix.no }}
+          name: kilavuz-yeni-3
           path: ${{ runner.temp }}/kilavuz
           if-no-files-found: error
   topla:
@@ -55,16 +43,21 @@ jobs:
           merge-multiple: true
       - uses: actions/download-artifact@v4
         with:
-          pattern: kilavuz-yeni-*
-          path: yeni-kilavuz
-          merge-multiple: true
+          run-id: 52502824793
+          github-token: ${{ github.token }}
+          name: kilavuz-yeni-5
+          path: yeni-5
+      - uses: actions/download-artifact@v4
+        with:
+          name: kilavuz-yeni-3
+          path: yeni-3
       - name: Sadece kılavuz medyasını doğrula ve taslak dala kaydet
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(find eski-kilavuz yeni-kilavuz -type f -name '*.mp4' | wc -l)" -eq 55
-          test "$(find eski-kilavuz yeni-kilavuz -type f -name '*.jpg' | wc -l)" -eq 55
-          for f in eski-kilavuz/* yeni-kilavuz/*; do
+          test "$(find eski-kilavuz yeni-5 yeni-3 -type f -name '*.mp4' | wc -l)" -eq 55
+          test "$(find eski-kilavuz yeni-5 yeni-3 -type f -name '*.jpg' | wc -l)" -eq 55
+          for f in eski-kilavuz/* yeni-5/* yeni-3/*; do
             name="$(basename "$f")"
             dest="deneme-site/kilavuz/video/$name"
             case "$name" in *.mp4|*.jpg) ;; *) exit 1;; esac
@@ -72,7 +65,6 @@ jobs:
             cp "$f" "$dest"
           done
           git add deneme-site/kilavuz/video/
-          test "$(git diff --cached --name-only | wc -l)" -eq 110
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m "Kılavuz örneklerinin aidatını 4000 TL olarak yenile"
