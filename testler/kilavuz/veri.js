@@ -60,6 +60,7 @@ function veri(sablonlar) {
   const girdi = new Set();
   const mail = (g) => ({ konu: g.p_konu, metin: `Merhaba Deniz,\n\n${g.p_metin}\n\nForest Club Urla`, afis: 0, adet: 1, eposta: 'pelin@ornek.com' });
   const rpc = {
+    etkinlik_doluluk: () => t.etkinlikler.map((e) => ({ etkinlik_id: e.id, kayitli: t.etkinlik_kayitlari.filter((k) => k.etkinlik_id === e.id && k.durum === 'kayitli').length })),
     saglik_ozeti: () => ({ satirlar: [] }), tanisma_kart_ozeti: () => ({ toplam: 200, bos: 163 }), tanisma_kartlari_ekle: () => ({ eklenen: 3, atlanan: 0, toplam: 203, bos: 166 }),
     hareket_sil: () => ({ tur: 'kayit' }),
     uye_duzelt: (g) => { const u = bul('uyeler', g.p_uye); Object.assign(u, { ad: g.p_ad || u.ad, eposta: g.p_eposta || u.eposta, bitis: g.p_bitis || u.bitis }); return u; },
