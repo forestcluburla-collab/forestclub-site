@@ -18,7 +18,7 @@ insert into etkinlikler (tarih, saat, tur, ad, kontenjan, bilet_fiyati, uyelere,
   (istanbul_bugun() + 7, '10.00', 'yoga', 'Den Dolu', 1, 1000, 'ucretsiz', 'yayinda'),
   (istanbul_bugun() + 7, '11.00', 'yoga', 'Den İptal', 10, 1000, 'ucretsiz', 'yayinda'),
   (istanbul_bugun() + 7, '12.00', 'bulusma', 'Den Ücretli', 10, 1000, 'yuzde50', 'yayinda'),
-  (istanbul_bugun() + 7, '13.00', 'bulusma', 'Den Ücretsiz', 2, null, null, 'yayinda');
+  (istanbul_bugun(), '13.00', 'bulusma', 'Den Ücretsiz', 2, null, null, 'yayinda');
 create temp table t_e as select
   (select id from etkinlikler where ad = 'Den Dolu') as dolu, (select id from etkinlikler where ad = 'Den İptal') as iptal,
   (select id from etkinlikler where ad = 'Den Ücretli') as ucretli, (select id from etkinlikler where ad = 'Den Ücretsiz') as ucretsiz;

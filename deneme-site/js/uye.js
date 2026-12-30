@@ -79,7 +79,7 @@
         ben: k ? k.durum : 'yok', sira: k && k.sira ? k.sira : 0, geldi: !!(k && k.geldi),
         biletler: biletlerim.filter((b) => Number(b.etkinlik_id) === Number(e.id) && b.kod).map((b) => b.kod),
         biletInceleniyor: biletlerim.some((b) => Number(b.etkinlik_id) === Number(e.id) && b.durum === 'inceleniyor'),
-        fiyat: Number(e.bilet_fiyati || 0), uye: e.bilet_fiyati ? e.uyelere || 'tam' : 'ucretsiz',
+        fiyat: Number(e.bilet_fiyati || 0), uye: e.bilet_fiyati ? e.uyelere || 'tam' : 'ucretsiz', herkese: !!e.herkese_acik,
         aciklama: e.aciklama || '', kim: e.kim || '', afis: e.afis || '',
         satilan: e.satilan_bilet,
       };
@@ -171,7 +171,12 @@
           // Ekranı sunucunun dediğiyle eşitle (dolu → bekleme listesi, sıra numarası, güncel kişi sayısı)
           panel.setState((s) => {
             const e = s.kayit[id];
-            const duzelt = error ? { ben: o.ben, sira: o.sira } : { ben: data.durum, sira: data.sira || 0 };
+            // Üyelik sayfa açıldıktan sonra değişmişse sunucu yetkilidir.
+            // Kartı geri al ve aynı yenileme mesajı + düğmeyi göster.
+            const yenileGerekSunucu = error && istek === 'katil' &&
+              error.message.startsWith('Bu buluşma, mevcut üyelik sürenizin dışında kalıyor.');
+            const duzelt = error ? { ben: o.ben, sira: o.sira, kayitli: o.kayitli,
+              ...(yenileGerekSunucu ? { yenileGerekSunucu: true } : {}) } : { ben: data.durum, sira: data.sira || 0 };
             return { kayit: { ...s.kayit, [id]: { ...e, ...duzelt, ...(d ? { kayitli: d.kayitli + (e.satilan || 0) } : {}) } } };
           }, () => yazilan.delete(id));
           if (error) bildir(error.message, true);
