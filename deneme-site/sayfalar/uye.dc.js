@@ -113,6 +113,9 @@ class Component extends DCLogic {
     const durumTur = aktif ? 'aktif' : bitis ? 'doldu' : 'basvuru';
     const kalan = aktif && bitis ? gunFark(bitis, BUGUN) : 0;
     const dond = this.state.dondurma;
+    // Bitiş DATE olarak saklanır: İstanbul'da bitiş günündeki her saat dahil.
+    const etkinlikteAktif = (e) => !e.yenileGerekSunucu && (e.herkese || muaf || (!!bitis && bitis >= e.tarih));
+    const yenileMesaji = 'Bu buluşma, mevcut üyelik sürenizin dışında kalıyor. Üyeliğinizi yenileyerek buluşmalarımıza katılmaya devam edebilirsiniz. 🌿';
     const AIDAT = TL(canli ? window.FCU.aidat || 4000 : 4000);
     const dekontBekliyor = !aktif && !!h.dekontBekliyor;  // yüklediği dekont incelemede: yeniden ödeme istenmez
     const uyari = dekontBekliyor
@@ -157,6 +160,9 @@ class Component extends DCLogic {
       const sepette = this.state.sepet[id] || 0;
       const kalan = e.kontenjan - e.kayitli;
       const ucretli = e.uye !== 'ucretsiz';
+      const mevcutKayit = e.ben === 'kayitli' || e.ben === 'bekleme';
+      const yenileGerek = !ucretli && !etkinlikteAktif(e);
+      const uygun = aktif && etkinlikteAktif(e) && !dond;
       return {
         id, gun: d, ay: AYLAR[Number(m) - 1], ad: e.ad, bilgi: `${e.bilgi} · Pinya, Urla · ${e.kayitli}/${e.kontenjan} kişi`,
         durum, rozet, dugme, islem, dugmeSinif, takvim: takvimLink(e.ad, e.tarih, e.saat, e.bitisSaat),
@@ -174,12 +180,14 @@ class Component extends DCLogic {
         satisVar: !!e.fiyat, afisVar: !!e.afis, afis: e.afis || '', afisAlt: `${e.ad} afişi`, kimVar: !!e.kim, kim: e.kim || '',
         aciklama: e.aciklama || 'Ayrıntılar yakında.',
         // Ücretsiz (üyelik kapsamında) etkinlikte aktif üye "Geliyorum" der; sepet misafir bileti içindir
-        geliyorVar: aktif && (!ucretli || e.ben === 'kayitli'),
+        geliyorVar: mevcutKayit || (!ucretli && uygun),
+        yenileGerek: yenileGerek && !mevcutKayit,
+        yenile: () => { this.setState({ sekme: 'uyelik', odeme: 'yok' }); scrollTo(0, 0); },
         // Üyeye kendi fiyatı büyük: üyelik kapsamındakilerde “Sana ücretsiz”, bilet yalnız misafir için
-        fiyatYazi: !e.fiyat ? 'Üyelere ücretsiz' : !aktif ? `Bilet ${TL(e.fiyat)}` : e.uye === 'ucretsiz' ? 'Sana ücretsiz' : e.uye === 'yuzde50' ? `Sana ${TL(e.fiyat / 2)}` : `Bilet ${TL(e.fiyat)}`,
-        benimFiyat: !e.fiyat ? (aktif ? 'Üyelerimize ücretsiz · “Randevu oluştur” de' : 'Üyelerimize ücretsiz · üyeliğin aktif olunca') : !aktif ? (e.uye === 'ucretsiz' ? 'Üyelere ücretsiz · üyeliğin aktif değil, bilet tam fiyat' : 'Üyelik aktif değil: tam fiyat') : e.uye === 'ucretsiz' ? `Üyelik kapsamında · misafir bileti ${TL(e.fiyat)}` : e.uye === 'yuzde50' ? `Normal fiyat ${TL(e.fiyat)} · üyelere %50` : 'Üyelere de aynı fiyat',
-        sepetDugme: !e.fiyat ? 'Bilet satışı yok' : kalan <= sepette ? 'Yer kalmadı' : sepette ? `Sepette ${sepette} · bir tane daha` : aktif && !ucretli ? 'Misafir için randevu' : 'Randevu oluştur',
-        sepetSinif: aktif && !ucretli ? 'fu-btn fu-btn-ikincil' : 'fu-btn',
+        fiyatYazi: !e.fiyat ? 'Üyelere ücretsiz' : (!aktif || (!ucretli && yenileGerek)) ? `Bilet ${TL(e.fiyat)}` : e.uye === 'ucretsiz' ? 'Sana ücretsiz' : e.uye === 'yuzde50' ? `Sana ${TL(e.fiyat / 2)}` : `Bilet ${TL(e.fiyat)}`,
+        benimFiyat: yenileGerek ? (mevcutKayit ? 'Mevcut rezervasyonun korunuyor.' : yenileMesaji) : !ucretli && dond && !mevcutKayit ? 'Üyeliğin dondurulmuş; rezervasyon için “Erken dön”e bas.' : !e.fiyat ? (aktif ? 'Üyelerimize ücretsiz · “Randevu oluştur” de' : 'Üyelerimize ücretsiz · üyeliğin aktif olunca') : !aktif ? (e.uye === 'ucretsiz' ? 'Üyelere ücretsiz · üyeliğin aktif değil, bilet tam fiyat' : 'Üyelik aktif değil: tam fiyat') : e.uye === 'ucretsiz' ? `Üyelik kapsamında · misafir bileti ${TL(e.fiyat)}` : e.uye === 'yuzde50' ? `Normal fiyat ${TL(e.fiyat)} · üyelere %50` : 'Üyelere de aynı fiyat',
+        sepetDugme: !e.fiyat ? 'Bilet satışı yok' : kalan <= sepette ? 'Yer kalmadı' : sepette ? `Sepette ${sepette} · bir tane daha` : uygun && !ucretli ? 'Misafir için randevu' : 'Randevu oluştur',
+        sepetSinif: uygun && !ucretli ? 'fu-btn fu-btn-ikincil' : 'fu-btn',
         sepetKapali: !e.fiyat || kalan <= sepette,  // canlıda bilet havale + dekontla (yönetici onayı)
         sepeteEkle: () => { if (kalan > sepette) this.setState((s) => ({ sepet: { ...s.sepet, [id]: (s.sepet[id] || 0) + 1 }, sepetAdim: 'sepet' })); },
       };
@@ -233,6 +241,12 @@ class Component extends DCLogic {
       const e = kayit[secili];
       if (e.ben !== 'kayitli' && e.uye !== 'ucretsiz') {
         return this.setState({ kodHata: `${e.ad} ücretli bir etkinlik (sana ${e.uye === 'yuzde50' ? TL(e.fiyat / 2) : TL(e.fiyat)}). Önce “Etkinlikler” sekmesinden biletini al, sonra karekodunu oluştur.` });
+      }
+      if (e.ben !== 'kayitli' && (!aktif || !etkinlikteAktif(e))) {
+        return this.setState({ kodHata: yenileMesaji });
+      }
+      if (e.ben !== 'kayitli' && dond) {
+        return this.setState({ kodHata: 'Üyeliğin dondurulmuş; rezervasyon için “Erken dön”e bas.' });
       }
       if (e.ben !== 'kayitli' && e.kayitli >= e.kontenjan) {
         return this.setState({ kodHata: `${e.ad} dolu. “Etkinlikler” sekmesinden bekleme listesine yazılabilirsin; yer açılınca karekodunu oluşturursun.` });
@@ -407,11 +421,12 @@ class Component extends DCLogic {
         const sira = (e) => `${e.tarih} ${String(e.saat || '').replace(/^(\d)[.:]/, '0$1.')}`;
         const liste = Object.values(kayit).sort((a, b) => sira(a).localeCompare(sira(b))).map((e) => {
           const [, m, d] = e.tarih.split('-');
-          const uyeKayit = aktif && e.ben === 'kayitli' && !e.geldi;
+          const uyeKayit = e.ben === 'kayitli' && !e.geldi && (aktif || (e.uye === 'ucretsiz' && !e.herkese));
+          const uyeKarekod = aktif && uyeKayit;
           const biletler = e.biletler || [];
-          const kodlar = [...(uyeKayit ? [qrYap(`${h.kod}-${m}${d}`, 'Üye giriş karekodu', 'Üye girişi · tek kişilik')] : []),
+          const kodlar = [...(uyeKarekod ? [qrYap(`${h.kod}-${m}${d}`, 'Üye giriş karekodu', 'Üye girişi · tek kişilik')] : []),
             ...biletler.map((b, i) => qrYap(b, `Bilet karekodu ${i + 1}`, `Bilet ${biletler.length > 1 ? `${i + 1}/${biletler.length}` : ''}`.trim()))];
-          if (!kodlar.length && !e.biletInceleniyor) return null;
+          if (!uyeKayit && !kodlar.length && !e.biletInceleniyor) return null;
           return { ad: e.ad, zaman: `${Number(d)} ${AY_UZUN[Number(m) - 1]} · ${e.saat}`, kodlar, inceleniyor: !!e.biletInceleniyor,
             tur: [uyeKayit ? 'Yerin ayrıldı' : '', biletler.length ? `${biletler.length} bilet` : ''].filter(Boolean).join(' · ') || 'Bilet' };
         }).filter(Boolean);
@@ -488,7 +503,7 @@ class Component extends DCLogic {
       odemeYok: odeme === 'yok' && !muaf, odemeOzet: odeme === 'ozet', odemeBasarili: odeme === 'basarili', odemeHata: odeme === 'hata',
       odemeTuru: aktif ? 'Üyelik yenileme' : durumTur === 'doldu' ? 'Üyeliği yeniden başlatma' : 'İlk üyelik',
       odemeDugme: aktif ? (canli && !kartla ? 'Yenile · havale / EFT' : `Kartla yenile · ${AIDAT}`) : uyari.dugme,
-      odemeAciklama: aktif ? 'Erken yenilersen kalan günlerin kaybolmaz; yeni 30 gün mevcut bitişinden sonra başlar. Otomatik ücret çekilmez.'
+      odemeAciklama: aktif ? `Erken yenilersen kalan günlerin kaybolmaz; yeni 30 gün mevcut bitişinden sonra başlar. Yeni bitiş tarihin: ${tarihYaz(yeniBitis)}. Otomatik ücret çekilmez.`
         : dekontBekliyor ? uyari.metin
         : canli && !kartla ? 'Dekontun onaylandığında üyeliğin başlar ve 30 gün geçerlidir. Otomatik ücret çekilmez.'
         : 'Ödemen geçtiği anda üyeliğin başlar ve 30 gün geçerlidir. Otomatik ücret çekilmez.',
